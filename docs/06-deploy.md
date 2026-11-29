@@ -390,9 +390,8 @@ After the migration:
 **`trustProxies`.** The application trusts `X-Forwarded-*` from
 `TRUSTED_PROXIES`, and `deploy-host.sh` requires it to equal the
 `brevity-apps` subnet, where only its own Caddy sends requests from. The
-code still falls back to all private ranges (`10/8`, `172.16/12`,
-`192.168/16`) when the variable is empty; that fallback goes away with
-item A1 of [07-plans.md](./07-plans.md).
+value is read from the cached configuration (`app.trusted_proxies`); an
+empty value trusts no proxy, and `*` stops the application at boot.
 
 Contract changes for integrators: the `is_bot` flag in every callback
 (stage 1); paths moved to `/api/v1` with RFC 7807 errors, legacy

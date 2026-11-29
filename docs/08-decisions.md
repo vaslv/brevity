@@ -34,10 +34,13 @@ everything essential from them is here.
   follow-redirect is disabled, and a clean implementation
   (CURLOPT_RESOLVE) is untestable via `Http::fake`. Enable it when
   moving to user-supplied `callback_url`.
-- **trustProxies = private subnets** (`10/8`, `172.16/12`,
-  `192.168/16`), not `*`. In production it should be narrowed to the
-  actual proxy. Residual risk: `172.16/12` covers all docker bridge
-  networks.
+- **trustProxies = the proxy subnet from config, nothing else**
+  (2026-11-29). `app.trusted_proxies` (`TRUSTED_PROXIES`) lists the
+  proxies; in production it is the subnet of the network the
+  application Caddy shares with the app. Empty trusts no proxy, `*` is
+  refused. It used to fall back to all of RFC 1918, and `env()` at
+  bootstrap returned nothing under a cached configuration, so that
+  fallback applied in production.
 - **`HASHIDS_SALT` is independent of `APP_KEY`** — rotating the app key
   does not change link codes. `links.code` is `varchar(16)`: the
   Hashids ceiling is lifted for the entire bigint range (a 9-character
@@ -279,10 +282,9 @@ literal IPs.
 | r47 | **P3.** `crc32($key) % $totalWeight` in `RuleVariantSelector` → a `DivisionByZeroError` on the hot path when the variant weight sum is 0 (unreachable via the API: `weight >= 1` + a DB CHECK; reachable via the admin panel/raw SQL). Fail closed to the rule's own url | Implemented |
 | r48 | The `app/Console/Commands/V.php` command (empty `handle`, "Command description") is NOT dead repository code: it is deliberately in `.gitignore` (line 32) and was never committed. The owner's local scratch command. Leave it alone | Not a bug |
 
-No substantive rejections. Open deploy item: production must put the
-real LB subnet into `TRUSTED_PROXIES` (`.env.production`) — an empty
-value falls back to the broad RFC1918 fallback (the current behavior
-until narrowed). The deferred r1–r19 scale backlog (§ of the
+No substantive rejections. The open deploy item (narrow
+`TRUSTED_PROXIES` in production) is closed: the value now comes from
+config and an empty one trusts no proxy (2026-11-29). The deferred r1–r19 scale backlog (§ of the
 [plans](./07-plans.md)) is untouched.
 
 ### Cross-review 2026-07-15 (key processes, serious bugs only)

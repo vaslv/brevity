@@ -2,7 +2,6 @@
 
 use App\Http\Api\ProblemDetailsRenderer;
 use App\Http\Middleware\EnsureTechnicalHost;
-use App\Support\TrustedProxies;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -19,18 +18,6 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        // Trust only the proxy / load-balancer subnets that actually front the
-        // app — never blanket-trust. Trusting every client lets anyone spoof
-        // X-Forwarded-For, forging the recorded click IP (and {{click.ip}} sent
-        // to callbacks) and bypassing the per-IP link-resolve rate limiter.
-        //
-        // Configured via TRUSTED_PROXIES (r37) so production narrows it to the
-        // real LB range without a code change: a comma-separated CIDR list, or
-        // '*' to trust any proxy (only valid when the app is not directly
-        // reachable). Unset falls back to the RFC 1918 ranges to preserve the
-        // prior behavior — production SHOULD override this with its LB subnet.
-        $middleware->trustProxies(at: TrustedProxies::fromEnv(env('TRUSTED_PROXIES')));
-
         // The browser-timezone script sets a plaintext `tz` cookie via
         // document.cookie (r38). Without this exception EncryptCookies nulls it
         // (it can't decrypt a plaintext value), so FilamentTimezone resolves to

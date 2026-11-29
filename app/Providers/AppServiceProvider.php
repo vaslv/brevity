@@ -8,8 +8,10 @@ use App\Services\Links\Conditions\DeviceDetectorDeviceTypeDetector;
 use App\Services\Links\Conditions\DeviceTypeDetector;
 use App\Services\Links\Geo\GeoLocator;
 use App\Services\Links\Geo\MaxMindGeoLocator;
+use App\Support\TrustedProxies;
 use Filament\Support\Facades\FilamentTimezone;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
@@ -34,6 +36,13 @@ class AppServiceProvider extends ServiceProvider
                 );
             }
         }
+
+        // Trust X-Forwarded-* only from the proxies in config (r37): trusting a
+        // wider range lets a neighbour forge the click IP ({{click.ip}} in
+        // callbacks) and bypass the per-IP rate limits. Read from config, not
+        // env(), so a cached configuration keeps the value.
+        $trustedProxies = config('app.trusted_proxies');
+        TrustProxies::at(TrustedProxies::parse(is_string($trustedProxies) ? $trustedProxies : null));
 
         FilamentTimezone::set(function (): ?string {
             $tz = request()->cookie('tz');

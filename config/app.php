@@ -110,6 +110,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Trusted Proxies
+    |--------------------------------------------------------------------------
+    |
+    | Addresses or CIDRs whose X-Forwarded-* headers are trusted, comma-separated
+    | (see App\Support\TrustedProxies). In production this is the subnet of the
+    | network the application Caddy shares with the app. Empty trusts no proxy.
+    |
+    */
+
+    'trusted_proxies' => env('TRUSTED_PROXIES'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Timezone
     |--------------------------------------------------------------------------
     |

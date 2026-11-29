@@ -2,32 +2,35 @@
 
 namespace App\Support;
 
+use InvalidArgumentException;
+
 /**
- * Parses the TRUSTED_PROXIES env value into the shape Laravel's
- * `trustProxies(at:)` expects (r37). Kept as a pure helper so the parsing is
- * unit-tested without booting the framework.
+ * Parses the `app.trusted_proxies` value (TRUSTED_PROXIES) into the list
+ * Laravel's TrustProxies middleware expects (r37). Kept as a pure helper so
+ * the parsing is unit-tested without booting the framework.
  */
 final class TrustedProxies
 {
     /**
-     * Fallback when TRUSTED_PROXIES is unset — the prior hard-coded behavior.
-     * Broad on purpose; production narrows it to the real LB subnet via env.
+     * A comma-separated list of addresses or CIDRs. Empty means that no proxy
+     * is trusted; trusting every proxy ('*') is refused, because any client
+     * could then forge the client IP.
      *
-     * @var array<int, string>
+     * @return array<int, string>
      */
-    public const DEFAULT_RANGES = ['10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16'];
-
-    /**
-     * @return array<int, string>|string A CIDR list, or '*' to trust any proxy.
-     */
-    public static function fromEnv(?string $raw): array|string
+    public static function parse(?string $raw): array
     {
-        $raw = trim((string) $raw);
+        $proxies = array_values(array_filter(
+            array_map('trim', explode(',', (string) $raw)),
+            static fn (string $proxy): bool => $proxy !== '',
+        ));
 
-        return match (true) {
-            $raw === '' => self::DEFAULT_RANGES,
-            $raw === '*' => '*',
-            default => array_values(array_filter(array_map('trim', explode(',', $raw)))),
-        };
+        if (array_intersect($proxies, ['*', '**']) !== []) {
+            throw new InvalidArgumentException(
+                'TRUSTED_PROXIES must list the proxy subnet; trusting every proxy is not allowed.'
+            );
+        }
+
+        return $proxies;
     }
 }

@@ -12,6 +12,7 @@ use App\Models\Service;
 use App\Models\Url;
 use App\Models\UserAgent;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Middleware\TrustProxies;
 use Tests\TestCase;
 
 class ResolveLinkTransitionModeTest extends TestCase
@@ -106,6 +107,7 @@ class ResolveLinkTransitionModeTest extends TestCase
     {
         $targetUrl = 'https://example.com/forwarded-ip';
         $code = $this->createRuleForCode($targetUrl, null);
+        TrustProxies::at(['172.18.0.0/16']);
 
         $this->withServerVariables([
             'REMOTE_ADDR' => '172.18.0.3',

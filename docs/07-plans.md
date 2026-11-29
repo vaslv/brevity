@@ -396,9 +396,6 @@ From the 2026-07-12 cross-review (registry r1–r19 — in
   denormalize the variant label onto the click (preserving
   attribution) or detach instead of delete; batch the nulling outside
   the lock. Not painful at the current scale.
-- **env-configurable `trustProxies` (r17).** The proxy subnet list
-  goes to env so production can narrow it without editing
-  `bootstrap/app.php`.
 - **`clicks:rebuild-counters` without a global lock (r15).** Aggregate
   into staging + a short swap — only if it becomes a bottleneck;
   currently REJECTED (the current `ACCESS EXCLUSIVE` is precisely the
@@ -436,27 +433,6 @@ adopted as planned work (E4). The default time zone of this public
 project stays `UTC`.
 
 ### A. Security and production hygiene
-
-**A1. Trusted proxies come from config, never from `env()` at
-bootstrap.** `bootstrap/app.php` calls `env('TRUSTED_PROXIES')`. With
-a cached config the mounted `.env` is not loaded, so the value is
-expected to be ignored and `TrustedProxies::DEFAULT_RANGES` (all of
-RFC 1918) to apply; `'*'` is also accepted.
-- First reproduce: a test that boots with the value present only in
-  config and asserts it is honoured.
-- Add `'trusted_proxies' => env('TRUSTED_PROXIES')` to
-  `config/app.php`; apply it from a service provider's `boot()` through
-  the framework's trusted-proxy middleware API; drop the `env()` call
-  from `bootstrap/app.php`.
-- `App\Support\TrustedProxies`: remove `DEFAULT_RANGES` and the `'*'`
-  branch; an empty value means "trust nobody". Update its unit test.
-- `docker-compose.production.yml`: pin the subnet of the `proxy`
-  network (`ipam`) and document that `TRUSTED_PROXIES` equals it (or
-  the host gateway address in the host-proxy layout). Update both env
-  templates and `docs/06-deploy.md`.
-- Feature tests: `X-Forwarded-For` from an address inside the trusted
-  subnet yields the forwarded client IP; from an address outside it is
-  ignored.
 
 **A2. A policy for every Filament resource.** There is no
 `app/Policies`; `User::canAccessPanel()` returns `true`.
