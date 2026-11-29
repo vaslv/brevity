@@ -184,10 +184,15 @@ suite() {
     check 'the host web server passes https' contains "$response" 'proto=https'
     check 'X-Forwarded-Port is 443 behind the host' contains "$response" 'port=443'
     check 'generation header behind the host' contains "$response" 'X-Brevity-Generation: 1'
+    response=$(in_proxy curl -sS -i --max-time 10 "http://$caddy_ip:8080/page" -H 'Host: brevity.internal' \
+        -H 'X-Forwarded-For: 203.0.113.7' -H 'X-Forwarded-Proto: http' || true)
+    check 'a private HTTP entrance of the host web server keeps http' contains "$response" 'proto=http '
+    check 'a private HTTP entrance of the host web server gets port 80' contains "$response" 'port=80 '
     response=$(in_client curl -sS -i --max-time 10 "http://$caddy_ip:8080/page" -H 'Host: brevity.test' \
-        -H 'X-Forwarded-For: 198.51.100.1' -H 'X-Forwarded-Proto: https' || true)
+        -H 'X-Forwarded-For: 198.51.100.1' -H 'X-Forwarded-Proto: https' -H 'X-Forwarded-Port: 8443' || true)
     check 'another address cannot forge X-Forwarded-For' contains "$response" "xff=$client_ip proto"
     check 'another address cannot forge X-Forwarded-Proto' contains "$response" 'proto=http '
+    check 'another address cannot forge X-Forwarded-Port' contains "$response" 'port=80 '
     in_proxy curl -sS -o /dev/null --max-time 10 "http://$caddy_ip:8080/strict" -H 'Host: brevity.test' \
         -H 'X-Forwarded-For: 198.51.100.66, 203.0.113.7' >/dev/null 2>&1 || true
     sleep 1
@@ -209,6 +214,8 @@ mutate() {
 }
 mutate 'no trusted_proxies' '/trusted_proxies static/d'
 mutate 'no trusted_proxies_strict' '/trusted_proxies_strict/d'
-mutate 'no X-Forwarded-Port override' '/header_up X-Forwarded-Port 443/d'
+mutate 'no X-Forwarded-Port override' '/header_up X-Forwarded-Port/d'
+mutate 'port 443 for every entrance' 's/forwarded_port 80$/forwarded_port 443/'
+mutate 'https behind the host from any address' '/remote_ip {/d'
 mutate 'HTTP/3 enabled' 's/protocols h1 h2$/protocols h1 h2 h3/'
 echo 'Caddy chain test passed, and each mutation was detected.'

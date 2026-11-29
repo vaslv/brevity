@@ -105,13 +105,7 @@ brevity.example.com, lnk1.example.com {
 		protocols tls1.2 tls1.3
 	}
 	header Strict-Transport-Security "max-age=31536000"
-	request_body {
-		max_size 20MB
-	}
-	reverse_proxy 127.0.0.1:8082 {
-		header_up X-Forwarded-Port 443
-		header_up -X-Forwarded-Prefix
-	}
+	reverse_proxy 127.0.0.1:8082
 }
 ```
 
@@ -120,6 +114,11 @@ brevity.example.com, lnk1.example.com {
 чтения маршрута приложения. Применение — `caddy validate`, затем
 `systemctl reload caddy`. Caddy приложения публикует порт только на
 `127.0.0.1` и доверяет `X-Forwarded-*` только шлюзу `brevity-apps`.
+
+Файл сайта хоста не добавляет заголовков проксирования и лимита тела:
+лимит задаёт Caddy приложения, он же выводит `X-Forwarded-Port` из схемы,
+которую передаёт хост (`https` и 443 от TLS-сайтов, `http` и 80 от
+HTTP-входа). Nginx на хосте должен передавать `X-Forwarded-Proto $scheme`.
 
 ## Переход со схемы без поколений
 

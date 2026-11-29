@@ -69,8 +69,11 @@
 	respond 503
 }
 
+# Caddy passes the client's X-Forwarded-Port through, so every entrance sets the scheme and
+# the port together: the application never builds links like http://<host>:443/.
 (brevity_forwarded) {
-	header_up X-Forwarded-Port 443
+	header_up X-Forwarded-Proto {vars.forwarded_proto}
+	header_up X-Forwarded-Port {vars.forwarded_port}
 	header_up -X-Forwarded-Prefix
 }
 
@@ -80,14 +83,32 @@
 			protocols tls1.2 {$TLS_MAX:tls1.3}
 		}
 		header ?Strict-Transport-Security "max-age=31536000"
+		vars {
+			forwarded_proto https
+			forwarded_port 443
+		}
 		log
 		import /etc/caddy/conf/upstream.caddy
 	}
 }
 
-# The host web server sets HSTS and redirects HTTP to HTTPS.
+# The host web server sets HSTS and redirects HTTP to HTTPS. The scheme follows what it
+# forwards (https from its TLS sites, http from a private plain-HTTP entrance); any other
+# client gets http and 80.
 (behind-host) {
 	http://:8080 {
+		vars {
+			forwarded_proto http
+			forwarded_port 80
+		}
+		@host_https {
+			remote_ip {$CADDY_TRUSTED_PROXY:127.0.0.1/32}
+			header X-Forwarded-Proto https
+		}
+		vars @host_https {
+			forwarded_proto https
+			forwarded_port 443
+		}
 		log
 		import /etc/caddy/conf/upstream.caddy
 	}

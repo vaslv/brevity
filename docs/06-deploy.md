@@ -104,13 +104,7 @@ brevity.example.com, lnk1.example.com {
 		protocols tls1.2 tls1.3
 	}
 	header Strict-Transport-Security "max-age=31536000"
-	request_body {
-		max_size 20MB
-	}
-	reverse_proxy 127.0.0.1:8082 {
-		header_up X-Forwarded-Port 443
-		header_up -X-Forwarded-Prefix
-	}
+	reverse_proxy 127.0.0.1:8082
 }
 ```
 
@@ -120,6 +114,12 @@ of the application route. Apply with `caddy validate` and
 `systemctl reload caddy`. The application Caddy publishes its port on
 `127.0.0.1` only, and trusts `X-Forwarded-*` only from the gateway of
 `brevity-apps`.
+
+The host site adds no forwarding headers and no body limit: the
+application Caddy sets the limit, and derives `X-Forwarded-Port` from the
+scheme the host forwards (`https` and 443 from the TLS sites, `http` and
+80 from a plain-HTTP entrance). A host Nginx must pass
+`X-Forwarded-Proto $scheme`.
 
 ## Moving from the layout before generations
 
