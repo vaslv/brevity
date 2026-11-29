@@ -24,6 +24,8 @@ class TechnicalHostRestrictionTest extends TestCase
 {
     use RefreshDatabase;
 
+    private const PRIVATE_HOST = 'http://brevity.internal';
+
     /**
      * @return array<string, array{string, string}>
      */
@@ -100,6 +102,15 @@ class TechnicalHostRestrictionTest extends TestCase
         $this->get('http://localhost/'.$code)->assertNotFound();
     }
 
+    public function test_the_admin_panel_and_api_404_on_an_unknown_host(): void
+    {
+        $this->get(self::PRIVATE_HOST.'/login')->assertNotFound();
+        $this->get(self::PRIVATE_HOST.'/horizon')->assertNotFound();
+        $this->withToken($this->serviceToken())
+            ->postJson(self::PRIVATE_HOST.'/api/links', ['rules' => [['url' => 'https://example.com/x']]])
+            ->assertNotFound();
+    }
+
     public function test_the_api_404s_on_a_short_link_host_even_with_a_valid_token(): void
     {
         // The host guard runs before auth/throttle, so an authenticated call to
@@ -114,6 +125,19 @@ class TechnicalHostRestrictionTest extends TestCase
         $this->withHeader('Authorization', 'Bearer '.$this->serviceToken())
             ->postJson('/api/links', ['rules' => [['url' => 'https://example.com/x']]])
             ->assertCreated();
+    }
+
+    public function test_the_private_host_serves_the_admin_panel_and_api_but_no_short_links(): void
+    {
+        config(['app.private_host' => 'brevity.internal']);
+        $target = 'https://example.com/landing';
+        $code = $this->createDomainlessLink($target);
+
+        $this->get(self::PRIVATE_HOST.'/login')->assertOk();
+        $this->withToken($this->serviceToken())
+            ->postJson(self::PRIVATE_HOST.'/api/links', ['rules' => [['url' => $target]]])
+            ->assertCreated();
+        $this->get(self::PRIVATE_HOST.'/'.$code)->assertNotFound();
     }
 
     private function createDomainlessLink(string $targetUrl): string

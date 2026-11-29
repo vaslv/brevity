@@ -94,6 +94,21 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Private Host
+    |--------------------------------------------------------------------------
+    |
+    | An optional second name of the technical host for a private plain-HTTP
+    | entrance that other services of the same organisation call. It serves the
+    | admin panel, API and Horizon like the technical host and never resolves a
+    | short code. It is not part of APP_HOST: no public certificate is issued
+    | for it and `domains:sync` ignores it.
+    |
+    */
+
+    'private_host' => env('APP_PRIVATE_HOST'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Hosts
     |--------------------------------------------------------------------------
     |

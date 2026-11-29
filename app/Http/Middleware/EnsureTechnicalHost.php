@@ -8,7 +8,8 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Restrict a route to the technical host (the host of APP_URL).
+ * Restrict a route to the technical host (the host of APP_URL) and its
+ * optional private name (APP_PRIVATE_HOST).
  *
  * Every hostname in APP_HOST resolves to the same app container, but only the
  * technical domain (the host of APP_URL) may serve the admin panel, API and
@@ -28,10 +29,25 @@ class EnsureTechnicalHost
     {
         $technicalHost = config('app.technical_host');
 
-        if ($technicalHost !== null && HttpHost::tryNormalize($request->host()) !== HttpHost::normalize((string) $technicalHost)) {
+        if ($technicalHost !== null && ! in_array(HttpHost::tryNormalize($request->host()), $this->technicalHosts((string) $technicalHost), true)) {
             abort(404);
         }
 
         return $next($request);
+    }
+
+    /**
+     * The technical host and its private name, normalized for comparison.
+     *
+     * @return list<string>
+     */
+    private function technicalHosts(string $technicalHost): array
+    {
+        $privateHost = config('app.private_host');
+
+        return array_values(array_filter([
+            HttpHost::normalize($technicalHost),
+            is_string($privateHost) && trim($privateHost) !== '' ? HttpHost::normalize($privateHost) : null,
+        ]));
     }
 }

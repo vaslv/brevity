@@ -89,6 +89,7 @@ MaxMind, общая для всех поколений) и `brevity_pgsql_data` 
 | `TRUSTED_PROXIES` | Равен `BREVITY_APPS_SUBNET`: приложение доверяет только своему Caddy |
 | `BREVITY_DATABASE` | `external`, `bundled` или `host`; для `host` нужен ещё `DATABASE_NETWORK` — Docker-сеть PostgreSQL хоста |
 | `APP_HOST` | Все обслуживаемые имена, технический домен первым. Caddy обслуживает ровно их; неизвестное имя сертификат не получает |
+| `APP_PRIVATE_HOST` | Необязательное приватное имя технического домена для HTTP-входа веб-сервера хоста (панель, API, Horizon; без коротких ссылок). В `APP_HOST` не входит |
 
 Версия в панели и `SENTRY_RELEASE` вшиты в образ. Не задавать
 `APP_VERSION` в `.env`.
@@ -105,6 +106,14 @@ brevity.example.com, lnk1.example.com {
 		protocols tls1.2 tls1.3
 	}
 	header Strict-Transport-Security "max-age=31536000"
+	reverse_proxy 127.0.0.1:8082
+}
+
+# Необязательный приватный вход для внутренних сервисов (APP_PRIVATE_HOST):
+# только HTTP, только из приватной сети, заголовок Host не подменяется.
+http://brevity.internal {
+	@outside not remote_ip 10.0.0.0/24
+	respond @outside 403
 	reverse_proxy 127.0.0.1:8082
 }
 ```

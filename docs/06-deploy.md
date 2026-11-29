@@ -88,6 +88,7 @@ changes anything:
 | `TRUSTED_PROXIES` | Must equal `BREVITY_APPS_SUBNET`: the application trusts only its own Caddy |
 | `BREVITY_DATABASE` | `external`, `bundled` or `host`; `host` also needs `DATABASE_NETWORK`, the Docker network of the host PostgreSQL |
 | `APP_HOST` | Every served name, technical host first. Caddy serves exactly these names; an unknown name gets no certificate |
+| `APP_PRIVATE_HOST` | Optional private name of the technical host for a plain-HTTP entrance of the host web server (admin panel, API, Horizon; no short codes). Not in `APP_HOST` |
 
 The version shown in the panel and `SENTRY_RELEASE` are baked into the
 image. Do not set `APP_VERSION` in `.env`.
@@ -104,6 +105,14 @@ brevity.example.com, lnk1.example.com {
 		protocols tls1.2 tls1.3
 	}
 	header Strict-Transport-Security "max-age=31536000"
+	reverse_proxy 127.0.0.1:8082
+}
+
+# Optional private entrance for internal services (APP_PRIVATE_HOST):
+# plain HTTP, only from the private network, the Host header is kept.
+http://brevity.internal {
+	@outside not remote_ip 10.0.0.0/24
+	respond @outside 403
 	reverse_proxy 127.0.0.1:8082
 }
 ```
