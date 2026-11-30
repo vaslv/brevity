@@ -593,7 +593,7 @@ healthcheck on every service; separate Redis instances for queues
 three overlays and a local smoke run.
 
 **C3. Caddy and releases without downtime. Done in the repository
-(2026-11-26); the production switch is pending.** The application
+(2026-11-26) and in production.** The application
 Caddy (`Caddyfile`, `public` and `behind-host` profiles in
 `docker-compose.production.yml`) is the web server in front of
 FrankenPHP and switches generations; `deploy-host.sh` releases every
@@ -601,9 +601,22 @@ image as a generation `brevity-gen-<N>` (see `docs/06-deploy.md`,
 "How a release works"). Checks: `sh tests/deployment-host.sh` (CI),
 `sh tests/caddy-chain.sh` (manual, with mutations). The nginx-proxy
 path (`deploy.sh`, `deploy-proxy.sh`, the Nginx example, the disabled
-`.gitlab-ci.yml` and their tests) is removed. Left: the one-time move
-on the server, "Moving from the layout before generations" in
-`docs/06-deploy.md` [approval: server work].
+`.gitlab-ci.yml` and their tests) is removed.
+
+Production:
+- 2026-11-26: release 1.12.0 runs as generation 1, behind the web
+  server of the host;
+- 2026-11-30: release 1.13.0 is the first switch between generations,
+  from 1 to 2;
+- 2026-11-30: the web server of the host is Caddy (`behind-host`
+  mode, see `docs/06-deploy.md`); the previous web server is disabled
+  and kept for rollback.
+
+Left [approval: server work]:
+- remove the containers of the old layout with
+  `sh deploy-host.sh retire-legacy` by 2026-12-10;
+- remove the previous web server of the host and its certificate
+  client after about two weeks without a rollback.
 
 **C4. Server layout. [approval: server work]** Move the installation
 from `/opt/brevity` to `/srv/brevity` owned by a dedicated `brevity`
