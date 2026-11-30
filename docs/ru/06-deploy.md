@@ -58,11 +58,12 @@ Caddy приложения — веб-сервер перед FrankenPHP и пе
 
 ## Размещение на сервере
 
-В каталоге установки (`/opt/brevity` в production):
+В каталоге установки (`/srv/brevity` в production, владелец —
+пользователь установки `brevity`, права `700`):
 
 | Путь | Содержимое |
 |---|---|
-| `docker-compose.*.yml`, `Caddyfile`, `deploy-host.sh` | Загружаются workflow деплоя при каждом релизе |
+| `docker-compose.*.yml`, `Caddyfile`, `deploy-host.sh` | Копируются из тега релиза при каждом релизе |
 | `.env` | Настройки и секреты установки, права `600` |
 | `.deploy/` | Блокировка, счётчик поколений, `active.env`, `previous.env`, маркер `database-ready` |
 | `caddy/conf/` | `Caddyfile` и `upstream.caddy`, их пишет `deploy-host.sh` (`0755` / `0644`) |
@@ -144,8 +145,8 @@ HTTP-входа). Nginx на хосте должен передавать `X-For
    `DB_HOST` не менять. Старый web прочитал конфигурацию при старте, его
    это не затрагивает.
 3. От root, один раз: `install -d -m 700 -o 65532 -g 65532
-   /opt/brevity/caddy/data /opt/brevity/caddy/config`.
-4. Запустить **Actions → Deploy production** с тегом релиза. Скрипт
+   /srv/brevity/caddy/data /srv/brevity/caddy/config`.
+4. Выкатить тег релиза (см. «Обновление production»). Скрипт
    остановит старые Horizon и планировщик (и снимет у них политику
    перезапуска), выполнит миграции, запустит поколение 1 и Caddy на
    `127.0.0.1:<CADDY_PORT>`. Старый web продолжает работать через порт 8081.
@@ -155,7 +156,7 @@ HTTP-входа). Nginx на хосте должен передавать `X-For
    `nginx -t` и `systemctl reload nginx`). Проверить, что
    `curl -sI https://<технический-домен>/up` возвращает
    `X-Brevity-Generation`.
-6. `sh /opt/brevity/deploy-host.sh retire-legacy` удалит старые web,
+6. `sh deploy-host.sh retire-legacy` удалит старые web,
    Horizon и планировщик (и `nginx-proxy` / `acme-companion`, если есть).
 7. Удалить оставшиеся тома старой схемы (`brevity_nginx_*`) после
    проверки.
@@ -226,7 +227,7 @@ GitHub Actions публикует `ghcr.io/vaslv/brevity` для `linux/amd64`. 
    Вход — `https://<технический-домен>/login`. Остальные домены
    обслуживают только короткие ссылки, без панели, API и Horizon.
 
-## Сборка в GitHub и обновления
+## Сборка в GitHub
 
 Workflow `.github/workflows/docker.yml`:
 
@@ -245,26 +246,33 @@ Workflow `.github/workflows/docker.yml`:
 `deploy-host.sh` при скачивании переводит тег в digest и запускает именно
 его.
 
-Production обновляется через **Actions → Deploy production → Run
-workflow** на `main` с опубликованным тегом (`1.12.0`) или
-`sha256:<digest>`. Новый образ сам по себе сервер не обновляет. Workflow
-работает в GitHub Environment `production`:
+## Обновление production
 
-- Variables: `DEPLOY_HOST` (адрес сервера), `DEPLOY_USER` (SSH-пользователь).
-- Secrets: `DEPLOY_SSH_KEY` (отдельный приватный ключ деплоя),
-  `DEPLOY_KNOWN_HOSTS` (проверенная запись SSH host key сервера).
-- Публичный ключ — в `authorized_keys` этого пользователя, у него есть
-  доступ к `/opt/brevity` и Docker.
+GitHub хранит код и собирает образ; учётных данных сервера у него нет, к
+серверу он не подключается. Новый образ сам по себе сервер не обновляет.
 
-Workflow загружает файлы деплоя выбранного коммита и запускает
-`deploy-host.sh deploy`. Свой инстанс запускает ту же команду вручную.
+Production обновляется вручную на сервере под пользователем установки
+`brevity` (в группе `docker`), не от root: файлы, записанные root, ломают
+следующий деплой.
+
+1. Скопировать файлы деплоя тега релиза в `/srv/brevity`:
+   `docker-compose.production.yml`, `docker-compose.generation.yml`,
+   `docker-compose.db.yml`, `docker-compose.host.yml`, `Caddyfile` и
+   `deploy-host.sh` (например,
+   `git archive <тег> <файлы> | ssh brevity@<хост> tar -x -C /srv/brevity`).
+2. Запустить деплой отсоединённо, чтобы обрыв SSH его не прервал:
+   `sh deploy-host.sh deploy ghcr.io/vaslv/brevity:<тег>` (или
+   `ghcr.io/vaslv/brevity@sha256:<digest>`) в `tmux`, с выводом в лог.
+
 Никогда не выполнять `docker compose down -v` для стабильного проекта:
 команда удалит постоянные тома.
 
 ## Ручные операции на сервере
 
+Под пользователем установки:
+
 ```bash
-cd /opt/brevity
+cd /srv/brevity
 sh deploy-host.sh status                  # активное поколение, маршрут, контейнеры
 sh deploy-host.sh artisan horizon:status  # php artisan в web активного поколения
 docker compose -p brevity-gen-<N> logs --tail 100 web horizon scheduler

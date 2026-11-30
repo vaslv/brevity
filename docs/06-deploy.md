@@ -57,11 +57,12 @@ Consequences:
 
 ## Server layout
 
-The install directory (`/opt/brevity` in production) holds:
+The install directory (`/srv/brevity` in production, owned by the
+installation user `brevity`, mode `700`) holds:
 
 | Path | Content |
 |---|---|
-| `docker-compose.*.yml`, `Caddyfile`, `deploy-host.sh` | Uploaded by the deploy workflow on every release |
+| `docker-compose.*.yml`, `Caddyfile`, `deploy-host.sh` | Copied from the release tag on every release |
 | `.env` | Settings and secrets of the installation, mode `600` |
 | `.deploy/` | Lock, generation counter, `active.env`, `previous.env`, the `database-ready` marker |
 | `caddy/conf/` | `Caddyfile` and `upstream.caddy`, written by `deploy-host.sh` (`0755` / `0644`) |
@@ -146,8 +147,8 @@ is one deploy plus a change on the host; HTTP keeps working throughout.
    PostgreSQL>`; keep `DB_HOST`. The old web read its configuration at
    start and is not affected.
 3. As root, once: `install -d -m 700 -o 65532 -g 65532
-   /opt/brevity/caddy/data /opt/brevity/caddy/config`.
-4. Run **Actions → Deploy production** with the release tag. The script
+   /srv/brevity/caddy/data /srv/brevity/caddy/config`.
+4. Deploy the release tag (see "Updating production"). The script
    stops the old Horizon and scheduler (and disables their restart
    policy), migrates, starts generation 1 and Caddy on
    `127.0.0.1:<CADDY_PORT>`.
@@ -157,7 +158,7 @@ is one deploy plus a change on the host; HTTP keeps working throughout.
    host: change only `proxy_pass`, keep its forwarding headers, then
    `nginx -t` and `systemctl reload nginx`). Check that
    `curl -sI https://<technical-host>/up` returns `X-Brevity-Generation`.
-6. `sh /opt/brevity/deploy-host.sh retire-legacy` removes the old web,
+6. `sh deploy-host.sh retire-legacy` removes the old web,
    Horizon and scheduler (and `nginx-proxy` / `acme-companion`, if any).
 7. Remove leftover volumes of the old layout (`brevity_nginx_*`) after a
    check.
@@ -228,7 +229,7 @@ visitor reaches Caddy from one bridge address.
    Sign in at `https://<technical-host>/login`. Other configured hosts
    serve short links only, not the admin panel, API or Horizon.
 
-## GitHub builds and updates
+## GitHub builds
 
 Workflow `.github/workflows/docker.yml`:
 
@@ -246,26 +247,35 @@ the server. The separate `CI` workflow runs the tests and static analysis.
 Release and SHA tags can be overwritten by a rebuild; `deploy-host.sh`
 resolves the tag to a digest at pull time and runs that digest.
 
-Production is updated by **Actions → Deploy production → Run workflow**
-on `main` with a published tag (`1.12.0`) or `sha256:<digest>`. A new
-image alone does not update the server. The workflow runs in the GitHub
-Environment `production`:
+## Updating production
 
-- Variables: `DEPLOY_HOST` (server address), `DEPLOY_USER` (SSH user).
-- Secrets: `DEPLOY_SSH_KEY` (dedicated private deploy key),
-  `DEPLOY_KNOWN_HOSTS` (the verified SSH host key entry).
-- The public key is in `authorized_keys` of that user, who has access to
-  `/opt/brevity` and Docker.
+GitHub hosts the code and builds the image; it holds no server
+credentials and never connects to the server. A new image alone does
+not update the server.
 
-It uploads the deployment files of the selected commit and runs
-`deploy-host.sh deploy`. A self-hosted instance runs the same command by
-hand. Never run `docker compose down -v` on the stable project: it
-deletes the persistent volumes.
+Production is updated by hand on the server, as the installation user
+`brevity` (a member of the `docker` group), never as root: files written
+by root break the next deploy.
+
+1. Copy the deployment files of the release tag into `/srv/brevity`:
+   `docker-compose.production.yml`, `docker-compose.generation.yml`,
+   `docker-compose.db.yml`, `docker-compose.host.yml`, `Caddyfile` and
+   `deploy-host.sh` (for example
+   `git archive <tag> <files> | ssh brevity@<host> tar -x -C /srv/brevity`).
+2. Run the deploy detached, so a dropped SSH session does not stop it:
+   `sh deploy-host.sh deploy ghcr.io/vaslv/brevity:<tag>` (or
+   `ghcr.io/vaslv/brevity@sha256:<digest>`) in `tmux`, with the output in
+   a log.
+
+Never run `docker compose down -v` on the stable project: it deletes the
+persistent volumes.
 
 ## Manual operations on the server
 
+As the installation user:
+
 ```bash
-cd /opt/brevity
+cd /srv/brevity
 sh deploy-host.sh status                  # live generation, route, containers
 sh deploy-host.sh artisan horizon:status  # php artisan in the live web role
 docker compose -p brevity-gen-<N> logs --tail 100 web horizon scheduler

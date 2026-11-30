@@ -620,9 +620,10 @@ Left [approval: server work]:
 
 **C4. Server layout. [approval: server work]** Move the installation
 from `/opt/brevity` to `/srv/brevity` owned by a dedicated `brevity`
-user; `DEPLOY_PATH` in `deploy.yml` becomes a variable. Until the move
-the current paths, volume names and Compose project name stay
-untouched.
+user. Releases are deployed by hand on the server as that user; the
+GitHub deploy workflow is removed (2026-11-30), GitHub only hosts the
+code and builds the image. Until the move the current paths, volume
+names and Compose project name stay untouched.
 
 **C5. Backups and monitoring are documented.** `docs/06-deploy.md`
 gains: what is backed up, how often, retention, where it is stored,
