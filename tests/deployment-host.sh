@@ -29,6 +29,7 @@ args="$*"
 fails() { test "${1:-0}" = 0 || exit 1; }
 case "$*" in
     pull*) fails "${TEST_PULL_FAIL:-0}" ;;
+    'image inspect --format {{.Config.User}}'*) printf '%s\n' "${TEST_IMAGE_USER-1000:1000}" ;;
     'image inspect'*) printf '%s\n' "$TEST_DIGEST" ;;
     *'config --hash'*) printf '%s\n' 'caddy-behind-host hash-1' ;;
     *'up -d --wait --wait-timeout 300 caddy-behind-host') touch "$TEST_STATE/caddy" ;;
@@ -135,7 +136,10 @@ test "$(active)" = 1
 grep -q "^IMAGE=$TEST_DIGEST$" "$app/.deploy/active.env"
 expect_log 'docker update --restart=no legacy-scheduler'
 expect_log 'docker stop --time 360 legacy-horizon'
-expect_log 'up -d --no-recreate --wait --wait-timeout 300 redis'
+expect_log 'up -d --no-recreate --wait --wait-timeout 300 redis redis-cache'
+# The unprivileged image gets the shared GeoIP volume after the old roles stop.
+expect_log "docker run --rm --network none --user 0:0 --entrypoint chown -v brevity_geoip_data:/geoip $TEST_DIGEST -R 1000:1000 /geoip"
+test "$(grep -n 'entrypoint chown' "$TEST_LOG" | cut -d: -f1)" -gt "$(grep -n 'docker stop --time 360 legacy-horizon' "$TEST_LOG" | cut -d: -f1)"
 expect_log 'http://127.0.0.1:8080/login'
 refuse_log 'host curl'
 refuse_log 'down'
@@ -198,4 +202,12 @@ if grep -Eq 'nginx-proxy|acme-companion|pgsql|force-recreate' "$TEST_LOG"; then
     echo 'A release touched the entrance or infrastructure.' >&2
     exit 1
 fi
+# A release never recreates a running Redis.
+refuse_log 'up -d --wait --wait-timeout 300 redis'
+
+# A root image (a rollback to a release before the unprivileged one) leaves the volume alone.
+: > "$TEST_LOG"
+(export TEST_IMAGE_USER=''; deploy)
+test "$(active)" = 7
+refuse_log 'entrypoint chown'
 echo 'Host deployment: refusals, legacy layout, migration, probe, reload and health failures, and a full switch passed.'

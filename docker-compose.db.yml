@@ -3,9 +3,17 @@
 # brevity_pgsql_data; generations reach it at DB_HOST=pgsql over the brevity_proxy network.
 services:
   pgsql:
-    image: postgres:17-alpine
-    container_name: pgsql
-    restart: always
+    # The entrypoint initialises and chowns the data directory as root, so the container keeps
+    # the default capabilities; it is reachable only on the brevity_proxy network.
+    image: postgres:17.12-alpine@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73
+    restart: unless-stopped
+    mem_limit: 1g
+    cpus: 1.0
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "5"
     environment:
       POSTGRES_DB: "${DB_DATABASE:?set DB_DATABASE}"
       POSTGRES_USER: "${DB_USERNAME:?set DB_USERNAME}"

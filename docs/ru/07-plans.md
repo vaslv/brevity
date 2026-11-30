@@ -536,7 +536,11 @@ Octane на FrankenPHP с `--watch` через `SUPERVISOR_PHP_COMMAND`;
 
 ### C. Образ, Compose и сервер
 
-**C1. Dockerfile.**
+**C1. Dockerfile. Сделано в репозитории (2026-11-30).** Проверено
+локальной сборкой и дымовым запуском с `cap_drop: [ALL]`. Вместо
+ручного разового шага `deploy-host.sh` передаёт том `geoip_data`
+пользователю образа при каждом релизе. На production — со следующим
+релизом.
 - Не от root: пользователь с фиксированным числовым UID, `USER` перед
   запуском, `storage` и `bootstrap/cache` доступны этому UID на запись,
   `setcap -r` для бинаря FrankenPHP. Том `geoip_data` нужно `chown`ить
@@ -549,7 +553,11 @@ Octane на FrankenPHP с `--watch` через `SUPERVISOR_PHP_COMMAND`;
 - Проверка: собрать локально, запустить контейнер, `/up` отвечает,
   `id` показывает UID, Horizon и планировщик стартуют.
 
-**C2. `docker-compose.production.yml`.** `restart: unless-stopped`;
+**C2. `docker-compose.production.yml`. Сделано в репозитории
+(2026-11-30).** Встроенный PostgreSQL сохраняет capabilities: его
+точке входа нужен root. Релиз не пересоздаёт работающий Redis; новое
+описание применяется командой `sh deploy-host.sh entrance`.
+`restart: unless-stopped`;
 лимиты памяти и CPU на каждую роль; `cap_drop: [ALL]` и
 `security_opt: ["no-new-privileges:true"]` у ролей приложения;
 логирование `json-file` с `max-size` / `max-file`; явные `--workers` и

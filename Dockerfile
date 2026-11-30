@@ -17,17 +17,14 @@ COPY . .
 
 RUN npm run build
 
-FROM dunglas/frankenphp:1.13.2-php8.4.27@sha256:0de5a32944f72c13b45d183e8e6c53546b8172cec21cc8599e24b12e0661506d
+# The runtime base: PHP extensions only. Build tools (Composer, git, unzip) live in the
+# vendor stage below and never reach the final image.
+FROM dunglas/frankenphp:1.13.2-php8.4.27@sha256:0de5a32944f72c13b45d183e8e6c53546b8172cec21cc8599e24b12e0661506d AS base
 
 WORKDIR /app
 
-COPY --from=composer:latest /usr/bin/composer /usr/local/bin/composer
-
 RUN apt update \
     && apt upgrade -y \
-    && apt install -y \
-    git \
-    unzip \
     && apt-get -y autoremove \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
@@ -35,10 +32,21 @@ RUN apt update \
 RUN install-php-extensions \
     bcmath \
     intl \
+    opcache \
     pcntl \
     pdo_pgsql \
     redis \
     zip
+
+FROM base AS vendor
+
+# Pinned tag + manifest-list digest, same convention as the images above.
+COPY --from=composer:2.11.3@sha256:5b2137f112f939a92788ceb5e55f54859d9dbf467a44037cf7760bdda949f365 /usr/bin/composer /usr/local/bin/composer
+
+RUN apt update \
+    && apt install -y git unzip \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
 
 # Dependencies before the source tree, so that editing application code does not
 # re-download all 130-odd packages: this layer's cache key is the two manifests
@@ -68,8 +76,34 @@ COPY --from=assets /app/public/build /app/public/build
 
 # Deferred from the install above. `dump-autoload` also fires
 # post-autoload-dump, so `package:discover` and `filament:upgrade` still run —
-# and it needs no network, because vendor/ is already complete.
-RUN composer dump-autoload --no-dev --optimize --no-interaction
+# and it needs no network, because vendor/ is already complete. The classmap is
+# authoritative: every class exists at build time, so a miss never hits the disk.
+RUN composer dump-autoload --no-dev --classmap-authoritative --no-interaction
+
+FROM base
+
+COPY --from=vendor /app /app
+
+# Runs as an unprivileged user (UID 1000). The code stays owned by root; the user
+# writes only storage/, bootstrap/cache (`optimize` at start), public/ (the Octane
+# worker file and `storage:link`) and the Caddy state of FrankenPHP in /config and
+# /data. The base image grants frankenphp a file capability to bind low ports;
+# under cap_drop: [ALL] the kernel refuses to exec such a binary, and port 8000
+# needs none, so it is removed.
+RUN setcap -r /usr/local/bin/frankenphp \
+    && groupadd --gid 1000 brevity \
+    && useradd --uid 1000 --gid 1000 --no-create-home --home-dir /app --shell /usr/sbin/nologin brevity \
+    && chown -R 1000:1000 storage bootstrap/cache public /config /data \
+    && cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" \
+    && printf '%s\n' \
+        'expose_php = Off' \
+        'opcache.enable = 1' \
+        'opcache.memory_consumption = 128' \
+        'opcache.max_accelerated_files = 20000' \
+        'opcache.validate_timestamps = 0' \
+        > "$PHP_INI_DIR/conf.d/zz-brevity.ini"
+
+USER 1000:1000
 
 # The application version, baked into the image. The git tag or commit is the
 # source of truth: CI passes it as a build argument (.github/workflows/docker.yml), and

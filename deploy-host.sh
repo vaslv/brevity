@@ -1,7 +1,7 @@
 #!/bin/sh
 # Production releases without downtime. Run from any directory:
 #   sh deploy-host.sh deploy IMAGE    release IMAGE (ghcr.io/owner/repo:tag or @sha256:digest)
-#   sh deploy-host.sh entrance        recreate Caddy after its Compose definition changed
+#   sh deploy-host.sh entrance        recreate Caddy, and Redis if its definition changed
 #   sh deploy-host.sh retire-legacy   remove the containers of the layout before generations
 #   sh deploy-host.sh artisan ARGS    php artisan in the web role of the live generation
 #   sh deploy-host.sh status
@@ -203,6 +203,26 @@ drain() {
     done
 }
 
+# The running container of a stable service was created from another definition.
+definition_changed() {
+    running=$(stable ps -q "$1" | head -n 1)
+    test -n "$running" || return 1
+    expected=$(stable config --hash "$1" | awk '{ print $2 }')
+    actual=$(docker inspect --format '{{index .Config.Labels "com.docker.compose.config-hash"}}' "$running")
+    test -n "$expected" && test "$expected" != "$actual"
+}
+
+# The image runs as an unprivileged user: hand it the shared GeoIP volume. Files written by a
+# root generation before the switch are covered too, since this runs after its roles stop.
+own_geoip() {
+    user=$(docker image inspect --format '{{.Config.User}}' "$digest")
+    case "$user" in
+        ''|0|0:*|root|root:*) return 0 ;;
+    esac
+    docker run --rm --network none --user 0:0 --entrypoint chown \
+        -v brevity_geoip_data:/geoip "$digest" -R "$user" /geoip
+}
+
 prepare_entrance() {
     for directory in caddy/data caddy/config; do
         test -d "$directory" && test "$(owner "$directory")" = "$caddy_uid" ||
@@ -216,7 +236,11 @@ prepare_entrance() {
     fi
     stable config --quiet
     docker volume create brevity_geoip_data >/dev/null
-    stable up -d --no-recreate --wait --wait-timeout "$wait_timeout" redis
+    # A running Redis is never recreated by a release: queues and sessions live in it.
+    stable up -d --no-recreate --wait --wait-timeout "$wait_timeout" redis redis-cache
+    if definition_changed redis; then
+        echo "The Redis service definition changed; apply it in a window: sh deploy-host.sh entrance" >&2
+    fi
     if test "$database" = bundled; then
         stable up -d --no-recreate --wait --wait-timeout "$wait_timeout" pgsql
     fi
@@ -237,9 +261,7 @@ prepare_entrance() {
                 fail 'Caddy rejected the new Caddyfile; the running configuration is kept.'
             fi
         fi
-        expected=$(stable config --hash "caddy-$mode" | awk '{ print $2 }')
-        actual=$(docker inspect --format '{{index .Config.Labels "com.docker.compose.config-hash"}}' "$caddy")
-        if test -n "$expected" && test "$expected" != "$actual"; then
+        if definition_changed "caddy-$mode"; then
             echo "The Caddy service definition changed; apply it in a window: sh deploy-host.sh entrance" >&2
         fi
     else
@@ -327,6 +349,7 @@ deploy() {
     trap 'exit 130' HUP INT TERM
 
     stop_background
+    own_geoip
     generation "$new" "$digest" run --rm --no-deps -T --name "brevity-migrate-$new" web \
         sh -c 'php artisan migrate --force --no-interaction && php artisan domains:sync --no-interaction'
     generation "$new" "$digest" up -d --no-deps --wait --wait-timeout "$wait_timeout" web
@@ -381,6 +404,8 @@ entrance() {
     chmod 644 "$conf/Caddyfile"
     stable run --rm --no-deps "caddy-$mode" caddy validate --config /etc/caddy/conf/Caddyfile --adapter caddyfile
     stable up -d --force-recreate --wait --wait-timeout "$wait_timeout" "caddy-$mode"
+    # Recreated only when the definition changed; Redis is unavailable for a few seconds.
+    stable up -d --wait --wait-timeout "$wait_timeout" redis redis-cache
 }
 
 retire_legacy() {

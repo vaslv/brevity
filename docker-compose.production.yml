@@ -65,6 +65,27 @@ x-caddy: &caddy
   restart: unless-stopped
   networks: [apps]
 
+x-redis: &redis
+  image: redis:8.4.2-alpine@sha256:e1b6db24cb4fdd89f4bc9be09f671ea3bec92fbd7042554f76c34aa2be9b59ad
+  # The redis user of the image; its entrypoint skips chown and gosu when not started as root.
+  user: "999:1000"
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  mem_limit: 256m
+  cpus: 0.5
+  healthcheck:
+    test: [ "CMD", "redis-cli", "ping" ]
+    interval: 30s
+    timeout: 5s
+    retries: 5
+  logging:
+    driver: json-file
+    options:
+      max-size: 10m
+      max-file: "5"
+  restart: unless-stopped
+  networks: [proxy]
+
 services:
   caddy-public:
     <<: *caddy
@@ -88,20 +109,20 @@ services:
       # Loopback only: the bridge address proves nothing about who connected.
       - "127.0.0.1:${CADDY_PORT:-8082}:8080"
 
-  # Unchanged since before the Caddy entrance: a changed definition would recreate Redis.
+  # Queues, Horizon, sessions and cache locks: nothing may be evicted. A deploy does not
+  # recreate a running Redis; a changed definition is applied by `sh deploy-host.sh entrance`.
   redis:
-    image: redis:8.4.2-alpine
-    container_name: redis
-    healthcheck:
-      test: [ "CMD", "redis-cli", "ping" ]
-      interval: 30s
-      timeout: 5s
-      retries: 5
-    restart: always
+    <<: *redis
+    command: ["redis-server", "--maxmemory", "192mb", "--maxmemory-policy", "noeviction"]
     volumes:
       - redis_data:/data
-    networks:
-      - proxy
+
+  # Cache only (REDIS_CACHE_HOST of the generations): evicts the least recently used keys and
+  # keeps nothing on disk.
+  redis-cache:
+    <<: *redis
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "96mb", "--maxmemory-policy", "allkeys-lru"]
+    mem_limit: 128m
 
 volumes:
   redis_data:

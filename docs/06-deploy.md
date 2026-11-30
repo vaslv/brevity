@@ -7,11 +7,17 @@ Operational facts that cannot be derived from the code.
 A production installation has two kinds of Compose projects:
 
 - **Stable project `brevity`** (`docker-compose.production.yml`): the
-  application Caddy, Redis and, with `BREVITY_DATABASE=bundled`, PostgreSQL
-  (`docker-compose.db.yml`). They outlive releases.
+  application Caddy, two Redis instances and, with
+  `BREVITY_DATABASE=bundled`, PostgreSQL (`docker-compose.db.yml`). They
+  outlive releases. `redis` holds queues, Horizon, sessions and cache
+  locks (`noeviction`, persisted); `redis-cache` holds the cache only
+  (`allkeys-lru`, nothing on disk).
 - **Generation `brevity-gen-<N>`** (`docker-compose.generation.yml`): web
   (Octane on FrankenPHP), Horizon and the scheduler of one image digest.
-  Every release starts a new generation next to the live one.
+  Every release starts a new generation next to the live one. The roles
+  run as UID 1000 without capabilities (`cap_drop: [ALL]`,
+  `no-new-privileges`), with memory and CPU limits; they read the server
+  `.env` through Compose `env_file`.
 
 The application Caddy is the web server in front of FrankenPHP and the
 switch between generations. Its configuration is the `Caddyfile` of the
@@ -21,12 +27,13 @@ single line naming the live generation.
 `sh deploy-host.sh deploy <image>` runs these steps under a host lock:
 
 1. Pull the image and resolve its digest. Nothing has changed yet.
-2. Prepare the entrance: check the directories and settings, keep Redis
-   (and the bundled PostgreSQL) running without recreating them, start
-   Caddy if it is not running, apply a changed `Caddyfile` with
-   `caddy validate` and `caddy reload`.
+2. Prepare the entrance: check the directories and settings, start a
+   missing Redis instance, keep the running ones (and the bundled
+   PostgreSQL) without recreating them, start Caddy if it is not running,
+   apply a changed `Caddyfile` with `caddy validate` and `caddy reload`.
 3. Stop the scheduler and Horizon of the live generation (Horizon finishes
-   its running jobs, up to 360 s).
+   its running jobs, up to 360 s), then hand the `brevity_geoip_data`
+   volume to the user of the new image.
 4. Run `migrate --force` and `domains:sync` from the new image.
 5. Start the new web role and wait for its health check.
 6. Check the new web from inside Caddy, write the route, `caddy validate`,
@@ -284,8 +291,9 @@ curl -sI https://brevity.example.com/up   # X-Brevity-Generation: <N>
 
 `sh deploy-host.sh entrance` applies a changed Caddy service definition
 (a new Caddy image digest, ports, limits): it validates the configuration
-and recreates Caddy. This interrupts the entrance for a few seconds; run
-it in a window. A changed `Caddyfile` alone needs no window: every deploy
+and recreates Caddy, then recreates a Redis instance whose definition
+changed (a deploy reports both). This interrupts the entrance, and Redis,
+for a few seconds; run it in a window. A changed `Caddyfile` alone needs no window: every deploy
 applies it with a reload. After any change of the `Caddyfile`, the Caddy
 service or proxy trust, run `sh tests/caddy-chain.sh` locally.
 

@@ -13,8 +13,16 @@ x-laravel: &laravel
   restart: unless-stopped
   labels:
     app.brevity.generation: "${BREVITY_GENERATION:?}"
+  # Read by Compose as the installation user: the file is 600 and the image runs as UID 1000,
+  # so a bind mount of it would be unreadable in the container.
+  env_file: ${LARAVEL_ENV_FILE:?}
+  environment:
+    # The cache lives in its own Redis instance (allkeys-lru); queues, sessions and locks stay
+    # in REDIS_HOST (noeviction).
+    REDIS_CACHE_HOST: redis-cache
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
   volumes:
-    - ${LARAVEL_ENV_FILE:?}:/app/.env:ro
     # Shared by every generation: geo lookups run in Horizon, geo:download-db in web, and the
     # redis lock in GeoDatabaseDownloader serializes writers across containers.
     - geoip_data:/app/storage/app/geoip
@@ -32,6 +40,10 @@ services:
     <<: *laravel
     # Longer than the read timeout of the Caddy route: requests in flight finish first.
     stop_grace_period: 70s
+    # Workers are explicit: "auto" counts host cores, not this limit. At most two per CPU; the
+    # memory covers the workers with headroom, and the host fits two generations at once.
+    mem_limit: 1g
+    cpus: 1.0
     networks:
       backend: {}
       apps:
@@ -45,10 +57,12 @@ services:
     command: >
       sh -c "php artisan storage:link --force --no-interaction &&
       php artisan optimize --no-interaction &&
-      exec php artisan octane:frankenphp --host=0.0.0.0 --port=8000 --no-interaction"
+      exec php artisan octane:frankenphp --host=0.0.0.0 --port=8000 --workers=2 --max-requests=500 --no-interaction"
 
   scheduler:
     <<: *laravel
+    mem_limit: 256m
+    cpus: 0.5
     healthcheck:
       test: [ "CMD-SHELL", "test -n \"$$(find /tmp/healthy -mmin -1 2>/dev/null)\"" ]
       interval: 5s
@@ -68,6 +82,9 @@ services:
     # up to 300s (supervisor-geo grace 330s): a shorter grace would kill it mid-run and wedge
     # the download lock.
     stop_grace_period: 360s
+    # The geo download unpacks a ~50 MB archive in memory (memory_limit 512M in the job).
+    mem_limit: 1g
+    cpus: 1.0
     healthcheck:
       test: [ "CMD-SHELL", "php artisan horizon:status | grep running" ]
       interval: 30s

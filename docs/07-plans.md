@@ -568,7 +568,11 @@ in `docs/05-development.md`: `git config release.tagMessage 'Release
 
 ### C. Image, Compose and server
 
-**C1. Dockerfile.**
+**C1. Dockerfile. Done in the repository (2026-11-30).** Verified by
+a local build and a smoke run under `cap_drop: [ALL]`. Instead of a
+manual one-time step, `deploy-host.sh` hands the `geoip_data` volume to
+the image user on every release. Production gets it with the next
+release.
 - Non-root: a user with a fixed numeric UID, `USER` before start,
   writable `storage` and `bootstrap/cache` for that UID, `setcap -r`
   on the FrankenPHP binary. The `geoip_data` volume must be `chown`ed
@@ -581,7 +585,11 @@ in `docs/05-development.md`: `git config release.tagMessage 'Release
 - Verify: build locally, run the container, `/up` answers, `id` shows
   the UID, Horizon and the scheduler start.
 
-**C2. `docker-compose.production.yml`.** `restart: unless-stopped`;
+**C2. `docker-compose.production.yml`. Done in the repository
+(2026-11-30).** The bundled PostgreSQL keeps its capabilities: its
+entrypoint needs root. A release does not recreate a running Redis;
+the new definition applies with `sh deploy-host.sh entrance`.
+`restart: unless-stopped`;
 memory and CPU limits per role; `cap_drop: [ALL]` and
 `security_opt: ["no-new-privileges:true"]` on application roles;
 `json-file` logging with `max-size` / `max-file`; explicit `--workers`
