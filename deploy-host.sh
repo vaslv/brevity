@@ -34,6 +34,12 @@ env_value() {
 
 load_settings() {
     test -f .env || fail 'Missing server .env.'
+    # The roles read .env through env_file, which overrides the environment of the image: these
+    # keys would replace the version baked in at build time.
+    for key in APP_VERSION SENTRY_RELEASE; do
+        ! grep -Eq "^[[:space:]]*(export[[:space:]]+)?$key[[:space:]]*=" .env ||
+            fail "Remove $key from .env: the image sets it from the release tag."
+    done
     mode=$(env_value CADDY_MODE)
     case "$mode" in
         public|behind-host) ;;

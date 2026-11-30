@@ -99,7 +99,9 @@ changes anything:
 | `APP_PRIVATE_HOST` | Optional private name of the technical host for a plain-HTTP entrance of the host web server (admin panel, API, Horizon; no short codes). Not in `APP_HOST` |
 
 The version shown in the panel and `SENTRY_RELEASE` are baked into the
-image. Do not set `APP_VERSION` in `.env`.
+image. `deploy-host.sh` refuses a `.env` that sets `APP_VERSION` or
+`SENTRY_RELEASE`: the roles read `.env` through `env_file`, which would
+override the image value.
 
 ## Host web server (behind-host)
 

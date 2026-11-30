@@ -109,6 +109,12 @@ ENV
 expect_failure
 grep -q 'TRUSTED_PROXIES=172.31.250.0/24' "$directory/output"
 sed -i.bak 's#^TRUSTED_PROXIES=.*#TRUSTED_PROXIES=172.31.250.0/24#' "$app/.env"
+# The env_file of the roles would override the version baked into the image.
+echo 'APP_VERSION=1.0.0' >> "$app/.env"
+expect_failure
+grep -q 'Remove APP_VERSION from .env' "$directory/output"
+sed -i.bak '/^APP_VERSION=/d' "$app/.env"
+test ! -s "$TEST_LOG"
 expect_failure
 grep -q 'Database is not ready' "$directory/output"
 mkdir -p "$app/.deploy" "$app/caddy/data" "$app/caddy/config"
