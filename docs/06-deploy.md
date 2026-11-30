@@ -128,6 +128,13 @@ http://brevity.internal {
 ```
 
 The global options of the host Caddy keep `protocols h1 h2` and
+A service in a container on the same host reaches the private entrance
+from the gateway of its own Docker network, not from the private
+network. List that network's subnet in `remote_ip` next to the private
+network, and only when the subnet is fixed in that service's Compose
+file: a subnet Docker assigns can change when the network is recreated.
+
+The global options of the host Caddy keep `protocols h1 h2` and
 `ocsp_stapling off`, and its `write_idle` stays above the 60 s read timeout
 of the application route. Apply with `caddy validate` and
 `systemctl reload caddy`. The application Caddy publishes its port on
