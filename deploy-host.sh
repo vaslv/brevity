@@ -35,9 +35,11 @@ env_value() {
 load_settings() {
     test -f .env || fail 'Missing server .env.'
     # The roles read .env through env_file, which overrides the environment of the image: these
-    # keys would replace the version baked in at build time.
+    # keys would replace the version baked in at build time. A bare KEY takes the value from the
+    # environment of Compose, KEY: is an accepted form too, and a byte order mark may lead.
+    bom=$(printf '\357\273\277')
     for key in APP_VERSION SENTRY_RELEASE; do
-        ! grep -Eq "^[[:space:]]*(export[[:space:]]+)?$key[[:space:]]*=" .env ||
+        ! LC_ALL=C grep -Eq "^($bom|[[:space:]])*(export[[:space:]]+)?$key[[:space:]]*(=|:|\$)" .env ||
             fail "Remove $key from .env: the image sets it from the release tag."
     done
     mode=$(env_value CADDY_MODE)

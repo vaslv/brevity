@@ -110,10 +110,19 @@ expect_failure
 grep -q 'TRUSTED_PROXIES=172.31.250.0/24' "$directory/output"
 sed -i.bak 's#^TRUSTED_PROXIES=.*#TRUSTED_PROXIES=172.31.250.0/24#' "$app/.env"
 # The env_file of the roles would override the version baked into the image.
-echo 'APP_VERSION=1.0.0' >> "$app/.env"
+cp "$app/.env" "$directory/env.clean"
+for line in 'APP_VERSION=1.0.0' 'export SENTRY_RELEASE=abc' '  APP_VERSION = 1' 'SENTRY_RELEASE' \
+    'APP_VERSION: 1' "$(printf '\357\273\277')APP_VERSION=1"; do
+    { cat "$directory/env.clean"; printf '%s\n' "$line"; } > "$app/.env"
+    expect_failure
+    grep -Eq 'Remove (APP_VERSION|SENTRY_RELEASE) from .env' "$directory/output" ||
+        { echo "Expected a refusal for: $line" >&2; exit 1; }
+done
+# Similar names and comments pass this check.
+{ cat "$directory/env.clean"; printf '%s\n' '# APP_VERSION=1.0.0' 'APP_VERSION_NOTE=x' 'SENTRY_RELEASE_HEALTH=true'; } > "$app/.env"
 expect_failure
-grep -q 'Remove APP_VERSION from .env' "$directory/output"
-sed -i.bak '/^APP_VERSION=/d' "$app/.env"
+if grep -q 'Remove' "$directory/output"; then echo 'Refused a similar key name or a comment.' >&2; exit 1; fi
+cp "$directory/env.clean" "$app/.env"
 test ! -s "$TEST_LOG"
 expect_failure
 grep -q 'Database is not ready' "$directory/output"
