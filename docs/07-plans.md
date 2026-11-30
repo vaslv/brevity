@@ -617,21 +617,16 @@ Production:
 - 2026-11-30: release 1.13.0 is the first switch between generations,
   from 1 to 2;
 - 2026-11-30: the web server of the host is Caddy (`behind-host`
-  mode, see `docs/06-deploy.md`); the previous web server is disabled
-  and kept for rollback.
+  mode, see `docs/06-deploy.md`);
+- 2026-11-30: the containers of the old layout are removed
+  (`sh deploy-host.sh retire-legacy`), and the previous web server of
+  the host and its certificate client are uninstalled.
 
-Left [approval: server work]:
-- remove the containers of the old layout with
-  `sh deploy-host.sh retire-legacy` by 2026-12-10;
-- remove the previous web server of the host and its certificate
-  client after about two weeks without a rollback.
-
-**C4. Server layout. [approval: server work]** Move the installation
-from `/opt/brevity` to `/srv/brevity` owned by a dedicated `brevity`
-user. Releases are deployed by hand on the server as that user; the
-GitHub deploy workflow is removed (2026-11-30), GitHub only hosts the
-code and builds the image. Until the move the current paths, volume
-names and Compose project name stay untouched.
+**C4. Server layout. Done (2026-11-30).** The installation lives in
+`/srv/brevity`, owned by a dedicated `brevity` user. Releases are
+deployed by hand on the server as that user; the GitHub deploy
+workflow is removed, GitHub only hosts the code and builds the image.
+The named volumes and the Compose project name stayed the same.
 
 **C5. Backups and monitoring are documented.** `docs/06-deploy.md`
 gains: what is backed up, how often, retention, where it is stored,
