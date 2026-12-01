@@ -562,7 +562,7 @@ per subsystem.
 **B7. Local environment parity.** `docker-compose.yml`: run Octane on
 FrankenPHP with `--watch` through `SUPERVISOR_PHP_COMMAND`; pin
 `redis` and `postgres` to the production versions from the version
-passport (D3). `.editorconfig`: the compose section becomes
+passport (`docs/production-software-versions.md`). `.editorconfig`: the compose section becomes
 `[{docker-compose,compose}*.{yml,yaml}]`. One-off per clone, documented
 in `docs/05-development.md`: `git config release.tagMessage 'Release
 {tag}'`.
@@ -647,13 +647,6 @@ days).
 
 **D2. `CONTRIBUTING.md`.** Commit format with a mandatory scope; the
 two composer scripts.
-
-**D3. `docs/production-software-versions.md`** (+ `docs/ru/`): each
-production service with its version, the date and the way it was
-checked on the running service, the date of the last update check and
-of the last vulnerability check (2026-11-24: 13 Composer advisories
-and 6 npm advisories found and fixed the same day). Versions come
-from the server — ask the owner.
 
 **D4. Remove finished material.** Sections 3–6 of this file once their
 deploy steps are confirmed done; "Outstanding post-deploy steps" in

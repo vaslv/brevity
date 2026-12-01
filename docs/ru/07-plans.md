@@ -530,7 +530,7 @@ ruleset: `main` — без force-push и удаления; теги `*.*.*` — 
 **B7. Паритет локального окружения.** `docker-compose.yml`: запускать
 Octane на FrankenPHP с `--watch` через `SUPERVISOR_PHP_COMMAND`;
 закрепить `redis` и `postgres` на production-версиях из паспорта версий
-(D3). `.editorconfig`: секция compose становится
+(`docs/ru/production-software-versions.md`). `.editorconfig`: секция compose становится
 `[{docker-compose,compose}*.{yml,yaml}]`. Разово на каждый клон,
 описать в `docs/05-development.md`: `git config release.tagMessage
 'Release {tag}'`.
@@ -614,13 +614,6 @@ UUID кликов — legacy, новые внешние идентификато
 
 **D2. `CONTRIBUTING.md`.** Формат коммита с обязательным scope; два
 composer-скрипта.
-
-**D3. `docs/production-software-versions.md`** (+ `docs/ru/`): каждый
-production-сервис с версией, датой и способом проверки на работающем
-сервисе, дата последней проверки обновлений и последней проверки
-уязвимостей (2026-11-24: найдено 13 advisory Composer и 6 advisory
-npm, исправлены в тот же день). Версии берутся с сервера — спросить
-владельца.
 
 **D4. Удалить завершённое.** Разделы 3–6 этого файла, когда
 подтверждено выполнение их шагов деплоя; «Незакрытые пост-деплой
