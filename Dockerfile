@@ -105,6 +105,11 @@ RUN setcap -r /usr/local/bin/frankenphp \
 
 USER 1000:1000
 
+# The zone of the container itself (logs of the system tools, `date`); the base image ships
+# tzdata. The application and its database session take APP_TIMEZONE. A TZ key in the
+# server .env overrides it through env_file.
+ENV TZ=Europe/Moscow
+
 # The application version, baked into the image. The git tag or commit is the
 # source of truth: CI passes it as a build argument (.github/workflows/docker.yml), and
 # .dockerignore keeps .git out of the image, so an environment variable is the
