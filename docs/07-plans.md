@@ -429,8 +429,9 @@ installed version and its documentation.
 
 **Owner decisions already taken (2026-11-24).** Every panel user is an
 administrator, roles are not used yet. `declare(strict_types=1)` is
-adopted as planned work (E4). The default time zone of this public
-project stays `UTC`.
+adopted as planned work (E4). The default time zone is `Europe/Moscow`
+(decision of 2026-12-01, replacing `UTC`), and the database session uses
+the application zone.
 
 ### A. Security and production hygiene
 

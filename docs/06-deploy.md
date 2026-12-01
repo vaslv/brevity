@@ -100,6 +100,15 @@ changes anything:
 | `APP_HOST` | Every served name, technical host first. Caddy serves exactly these names; an unknown name gets no certificate |
 | `APP_PRIVATE_HOST` | Optional private name of the technical host for a plain-HTTP entrance of the host web server (admin panel, API, Horizon; no short codes). Not in `APP_HOST` |
 
+`APP_TIMEZONE` (default `Europe/Moscow`) is the zone of the application
+and of its database session. Eloquent writes timestamps as wall-clock time
+of this zone without an offset, and PostgreSQL reads them in the zone of
+the session, so the two must match; `config/database.php` takes the
+session zone from `APP_TIMEZONE`. The containers of the roles and Redis
+run with `TZ=Europe/Moscow`. Changing `APP_TIMEZONE` on an existing
+dataset does not move stored instants, but releases before 1.14.0 left
+the session at the server zone: see "Upgrading to 1.14.0".
+
 The version shown in the panel and `SENTRY_RELEASE` are baked into the
 image. `deploy-host.sh` refuses a `.env` that sets `APP_VERSION` or
 `SENTRY_RELEASE`: the roles read `.env` through `env_file`, which would
@@ -307,6 +316,55 @@ changed (a deploy reports both). This interrupts the entrance, and Redis,
 for a few seconds; run it in a window. A changed `Caddyfile` alone needs no window: every deploy
 applies it with a reload. After any change of the `Caddyfile`, the Caddy
 service or proxy trust, run `sh tests/caddy-chain.sh` locally.
+
+## Upgrading to 1.14.0
+
+Two one-time steps. Both need the application stopped, so do them in one
+window, right before deploying 1.14.0.
+
+**Timestamps written in the wrong zone.** From 1.7.2 to 1.13.x the
+application wrote timestamps in `APP_TIMEZONE`, while the database session
+kept the zone of the server. If the two differed (check:
+`SELECT reset_val FROM pg_settings WHERE name = 'TimeZone';`), every
+timestamp the application wrote from 1.7.2 on is shifted by the difference:
+with `APP_TIMEZONE=Europe/Moscow` and a server in UTC it is stored three
+hours later than it happened. Columns the database fills by default
+(`created_at` of `urls`, `user_agents`, `ip_addresses`, `referrers`,
+`services`, `domains`, `geo_locations`) are correct. The application-written
+columns are corrected with the application stopped, in one transaction,
+from the first row written by 1.7.2 or later (`<since>`, a stored value):
+
+```sql
+BEGIN;
+UPDATE links SET created_at = (created_at AT TIME ZONE '<server zone>') AT TIME ZONE '<APP_TIMEZONE>' WHERE created_at >= '<since>';
+-- the same for links.deleted_at, links.valid_since, links.valid_until,
+-- rules.created_at, clicks.created_at, conditions.created_at,
+-- callbacks.created_at, callbacks.last_attempt_at,
+-- domain_groups.created_at, domain_groups.updated_at
+COMMIT;
+```
+
+Afterwards do not deploy a release before 1.14.0: it would write shifted
+timestamps again.
+
+**The `brevity_proxy` network gets a fixed subnet.** Compose does not
+change the subnet of an existing network, and `deploy-host.sh` refuses to
+deploy while `brevity_proxy` has another subnet than
+`BREVITY_BACKEND_SUBNET`. A database on the host must admit the new subnet
+before the window. In the window, as the installation user:
+
+1. Put Caddy into maintenance (it answers 503): write
+   `import brevity_maintenance` into `caddy/conf/upstream.caddy` and run
+   `docker exec <caddy container> caddy reload --config /etc/caddy/conf/Caddyfile --adapter caddyfile`.
+2. Remove the live generation (Horizon finishes its running jobs):
+   `docker compose -p brevity-gen-<N> down --timeout 360`.
+3. Remove Redis and the network (the queue stays on the `brevity_redis_data`
+   volume): `docker compose -p brevity --env-file .env -f docker-compose.production.yml rm -sf redis redis-cache`,
+   then `docker network rm brevity_proxy`.
+4. Correct the timestamps, if needed (above).
+5. Copy the files of 1.14.0 and deploy it: the deploy starts Redis on the
+   new network, migrates, starts the new generation and switches Caddy from
+   maintenance to it.
 
 ## Outstanding post-deploy steps (development stages 1–4)
 

@@ -95,6 +95,9 @@ return [
             'prefix' => '',
             'prefix_indexes' => true,
             'search_path' => 'public',
+            // The session zone must be the application zone: Eloquent writes timestamps as
+            // wall-clock time without an offset, and PostgreSQL reads them in the session zone.
+            'timezone' => env('APP_TIMEZONE', 'Europe/Moscow'),
             // Set DB_SSLMODE=require (or verify-full) once the database enforces TLS.
             'sslmode' => env('DB_SSLMODE', 'prefer'),
         ],
@@ -137,6 +140,8 @@ return [
             'prefix' => '',
             'prefix_indexes' => true,
             'search_path' => 'public',
+            // Same session zone as the default connection: see 'pgsql'.
+            'timezone' => env('APP_TIMEZONE', 'Europe/Moscow'),
             'sslmode' => env('SHARED_DB_SSLMODE') ?: env('DB_SSLMODE', 'prefer'),
         ],
 

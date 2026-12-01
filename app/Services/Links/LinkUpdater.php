@@ -91,12 +91,13 @@ readonly class LinkUpdater
     }
 
     /**
-     * Eloquent's datetime cast formats an instance in its OWN timezone while
-     * the timestamptz column is written in the session (UTC) zone — normalize
-     * to UTC explicitly at the API boundary (same as LinkCreator).
+     * Eloquent's datetime cast formats an instance as wall-clock time of its OWN
+     * zone, without the offset, and PostgreSQL reads it in the session zone,
+     * which is the application zone. Convert to that zone at the API boundary:
+     * an instance in any other zone would be relabeled, shifting the instant.
      */
     private function parseInstant(?string $value): ?CarbonImmutable
     {
-        return $value === null ? null : CarbonImmutable::parse($value)->utc();
+        return $value === null ? null : CarbonImmutable::parse($value)->setTimezone(config('app.timezone'));
     }
 }

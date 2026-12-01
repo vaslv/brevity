@@ -11,11 +11,11 @@ use Tests\TestCase;
  */
 class AppTimezoneFromEnvTest extends TestCase
 {
-    public function test_timezone_falls_back_to_utc_when_unset(): void
+    public function test_timezone_falls_back_to_moscow_when_unset(): void
     {
         $config = $this->configWithEnv('APP_TIMEZONE', null);
 
-        $this->assertSame('UTC', $config['timezone']);
+        $this->assertSame('Europe/Moscow', $config['timezone']);
     }
 
     public function test_timezone_is_driven_by_the_app_timezone_env(): void

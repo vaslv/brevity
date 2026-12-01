@@ -99,6 +99,14 @@ MaxMind, общая для всех поколений) и `brevity_pgsql_data` 
 | `APP_HOST` | Все обслуживаемые имена, технический домен первым. Caddy обслуживает ровно их; неизвестное имя сертификат не получает |
 | `APP_PRIVATE_HOST` | Необязательное приватное имя технического домена для HTTP-входа веб-сервера хоста (панель, API, Horizon; без коротких ссылок). В `APP_HOST` не входит |
 
+`APP_TIMEZONE` (по умолчанию `Europe/Moscow`) — пояс приложения и его
+сессии БД. Eloquent пишет время как показания часов этого пояса без
+смещения, а PostgreSQL читает их в поясе сессии, поэтому они должны
+совпадать; `config/database.php` берёт пояс сессии из `APP_TIMEZONE`.
+Контейнеры ролей и Redis работают с `TZ=Europe/Moscow`. Смена
+`APP_TIMEZONE` на существующих данных не сдвигает сохранённые моменты, но
+релизы до 1.14.0 оставляли сессию в поясе сервера: см. «Переход на 1.14.0».
+
 Версия в панели и `SENTRY_RELEASE` вшиты в образ. `deploy-host.sh`
 отказывает, если в `.env` заданы `APP_VERSION` или `SENTRY_RELEASE`:
 роли читают `.env` через `env_file`, и он перебил бы значение образа.
@@ -301,6 +309,54 @@ Caddy, затем пересоздаёт инстанс Redis, если его �
 Изменённый `Caddyfile` окна не требует: каждый деплой применяет его через
 reload. После любого изменения `Caddyfile`, сервиса Caddy или доверия
 прокси запускать локально `sh tests/caddy-chain.sh`.
+
+## Переход на 1.14.0
+
+Два разовых шага. Оба требуют остановленного приложения, поэтому делаются
+в одном окне непосредственно перед деплоем 1.14.0.
+
+**Время, записанное не в том поясе.** С 1.7.2 по 1.13.x приложение
+писало время в `APP_TIMEZONE`, а сессия БД оставалась в поясе сервера. Если
+они различались (проверка:
+`SELECT reset_val FROM pg_settings WHERE name = 'TimeZone';`), всё время,
+записанное приложением начиная с 1.7.2, сдвинуто на разницу: при
+`APP_TIMEZONE=Europe/Moscow` и сервере в UTC оно хранится на три часа
+позже, чем было. Столбцы, которые заполняет сама БД (`created_at` у `urls`,
+`user_agents`, `ip_addresses`, `referrers`, `services`, `domains`,
+`geo_locations`), верны. Столбцы, которые пишет приложение, исправляются
+при остановленном приложении одной транзакцией, начиная с первой строки,
+записанной 1.7.2 или новее (`<since>` — сохранённое значение):
+
+```sql
+BEGIN;
+UPDATE links SET created_at = (created_at AT TIME ZONE '<пояс сервера>') AT TIME ZONE '<APP_TIMEZONE>' WHERE created_at >= '<since>';
+-- то же для links.deleted_at, links.valid_since, links.valid_until,
+-- rules.created_at, clicks.created_at, conditions.created_at,
+-- callbacks.created_at, callbacks.last_attempt_at,
+-- domain_groups.created_at, domain_groups.updated_at
+COMMIT;
+```
+
+После этого релиз старше 1.14.0 не выкатывается: он снова писал бы
+сдвинутое время.
+
+**Сеть `brevity_proxy` получает закреплённую подсеть.** Compose не меняет
+подсеть существующей сети, а `deploy-host.sh` отказывается деплоить, пока
+подсеть `brevity_proxy` отличается от `BREVITY_BACKEND_SUBNET`. БД на хосте
+заранее пускает новую подсеть. В окне, под пользователем установки:
+
+1. Перевести Caddy в обслуживание (отвечает 503): записать
+   `import brevity_maintenance` в `caddy/conf/upstream.caddy` и выполнить
+   `docker exec <контейнер caddy> caddy reload --config /etc/caddy/conf/Caddyfile --adapter caddyfile`.
+2. Удалить живое поколение (Horizon дорабатывает начатые задачи):
+   `docker compose -p brevity-gen-<N> down --timeout 360`.
+3. Удалить Redis и сеть (очередь остаётся на томе `brevity_redis_data`):
+   `docker compose -p brevity --env-file .env -f docker-compose.production.yml rm -sf redis redis-cache`,
+   затем `docker network rm brevity_proxy`.
+4. Исправить время, если нужно (выше).
+5. Скопировать файлы 1.14.0 и выкатить его: деплой запускает Redis в новой
+   сети, мигрирует, запускает новое поколение и переключает Caddy с
+   обслуживания на него.
 
 ## Незакрытые пост-деплой шаги (этапы развития 1–4)
 
