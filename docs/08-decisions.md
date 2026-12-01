@@ -333,3 +333,35 @@ baseline) were introduced.
 | r58 | method.notFound: the relation traits (`app/Models/Relations/*`) carried no generics → the result of `rules()->create()` was typed as the base `Model` without `conditions()`/`variants()`. `@return BelongsTo<X, $this>` annotations added to all 19 traits; in `CreateLink::afterCreate` — an `instanceof Link` narrowing (Filament's `$record` is the base `Model`) | Fixed (`768fcbd`, `88306d0`) |
 | r59 | instanceof.alwaysFalse in `StoreLinkRequest::authorize()`: larastan derives the type of `Request::user()` from the guard providers in `config/auth.php`, which listed only `User`, although Sanctum returns tokenable=`Service`. The `sanctum` guard is now declared explicitly with the `services` provider — with a **tightening** as a bonus: bearer tokens now resolve only to `Service` (the default `provider=null` accepted any tokenable; `User` has no `HasApiTokens`, existing flows unaffected) | Fixed (`d983930`) |
 | r60 | arrayValues.list in `StoreLinkRequest::rules()`: `array_values(array_filter([...]))` re-listed a list from which only the tail element could ever drop out. Replaced with a conditional spread | Fixed (`b18d0ae`) |
+
+## Incidents
+
+### i1. Timestamps stored three hours late (2026-06-12 – 2026-12-01)
+
+- **What and when.** From the start of production (2026-06-13 00:25 MSK,
+  2026-06-12 21:25 UTC) every timestamp the application wrote was stored
+  three hours later than it happened. Found on 2026-12-01 about 09:15 MSK
+  (06:15 UTC) while checking the time zone layers against the engineering
+  baseline; fixed by release 1.14.0, live at 10:02 MSK (07:02 UTC).
+- **Impact.** About 4.88 million values: `created_at` of clicks, links and
+  rules, `links.deleted_at`, the domain groups. The panel and the API showed
+  these times three hours late, daily statistics put the clicks of 21:00–24:00
+  MSK into the next day, and the `{{click.created_at}}` callback variable of a
+  click read back from the database was three hours late. Columns the database
+  fills by default were correct. Short links were unavailable (503) for about
+  two minutes of the window, 10:00:18–10:02 MSK (07:00:18–07:02 UTC).
+- **Root cause.** Release 1.7.2 made `APP_TIMEZONE` effective (it was
+  hard-coded to UTC before), and production set it to `Europe/Moscow`.
+  Eloquent writes timestamps as wall-clock time of that zone without an
+  offset, while the PostgreSQL session stayed in the server zone, UTC. The
+  test suite pins `APP_TIMEZONE=UTC`, where the two zones coincide. The
+  finding r49 (2026-07-15) described the click path but stayed planned.
+- **Fixed.** Both connections take the session zone from `APP_TIMEZONE`;
+  instants from the API are converted to the application zone; the API and
+  the callback render UTC; containers run with `TZ=Europe/Moscow`. The stored
+  values were corrected by minus three hours with a snapshot taken first.
+  Report: `docs/evidence/time-zone-check-2026-12-01/`.
+- **Against a repeat.** `DatabaseSessionTimezoneTest` fails when a connection
+  reads application wall-clock time in another zone; `AppZoneTimestampsTest`
+  runs the API, a click and the callback in `Europe/Moscow` and checks the
+  stored instant in SQL. A P1 finding is not left planned across releases.
