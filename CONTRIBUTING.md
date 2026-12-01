@@ -37,13 +37,21 @@ vendor/bin/sail artisan test --compact # tests
 
 ## Commits
 
-Conventional-commit style, imperative mood, English:
+`type(scope): description`, in English:
+
+- `type` — one of `feat`, `fix`, `docs`, `refactor`, `test`, `chore`,
+  `perf`, `build`, `ci`, `style`, `revert`;
+- `scope` is **required**: the affected area in lower case, spaces allowed
+  (`fix(api)`, `docs(admin panel)`);
+- the description starts with a lower-case verb in the imperative mood and
+  has no trailing period.
 
 ```
 feat(admin): add click counter widget
 fix(api): reject empty domain group codes
-docs, chore, build, style, refactor, test — as appropriate
 ```
+
+One commit per reason for the change; the body says why.
 
 ## Releases
 

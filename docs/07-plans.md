@@ -638,16 +638,6 @@ owner — ask, do not invent.
 
 ### D. Documentation and agent files
 
-**D1. `AGENTS.md` project sections** above the generated block: stack
-and versions, commands (run, tests, `composer quality`,
-`composer quality:ci`, Pint, asset build), release scheme, data notes
-(Hashids short codes are the public identifier by design, click UUIDs
-are legacy, new external identifiers are ULIDs, raw IPs are kept 90
-days).
-
-**D2. `CONTRIBUTING.md`.** Commit format with a mandatory scope; the
-two composer scripts.
-
 **D4. Remove finished material.** Sections 3–6 of this file once their
 deploy steps are confirmed done; "Outstanding post-deploy steps" in
 `docs/06-deploy.md` (the historical GitLab runbook is already gone). Long-lived
