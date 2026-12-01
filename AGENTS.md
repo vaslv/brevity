@@ -1,3 +1,41 @@
+# Brevity
+
+A short-link service: rule-based routing of each visit, click accounting and
+outgoing partner callbacks. Admin panel in Filament, HTTP API for integrations.
+Documentation: `docs/readme.md` (English) and `docs/ru/readme.md` (Russian).
+
+## Stack (check the lock files, do not guess)
+
+- PHP `^8.3`; the production image runs 8.4 on FrankenPHP with Laravel Octane
+- Laravel 13, Filament 5, Livewire 4, Tailwind 4, Vite
+- PostgreSQL, Redis (queues with Horizon, a separate instance for the cache)
+- Running versions: `docs/production-software-versions.md`
+
+## Commands (always through Sail)
+
+- Start: `vendor/bin/sail up -d`
+- Tests, a selection: `vendor/bin/sail artisan test --compact --filter=<Test>`
+- Before a commit: `vendor/bin/sail bin pint --dirty`, `vendor/bin/sail bin phpstan analyse --memory-limit=1G`, the affected tests
+- Before a release: the whole suite, `vendor/bin/sail artisan test --compact`, plus `sh tests/deployment-host.sh`; after a change of the Caddyfile or proxy trust also `sh tests/caddy-chain.sh`
+- Assets: `vendor/bin/sail npm run build` (also after every Filament update)
+
+## Releases and deploy
+
+- Main branch: `main`; tags are SemVer without a prefix (`1.14.1`), annotated, message `Release <tag>`
+- A tag builds the image in GitHub Actions and publishes it to GHCR; GitHub takes no part in the deploy
+- Deploy: by hand on the server as the installation user, `sh deploy-host.sh deploy ghcr.io/vaslv/brevity:<tag>` (`docs/06-deploy.md`)
+
+## Data
+
+- Time: `timestamptz` for application columns; the database session runs in `APP_TIMEZONE` (`Europe/Moscow`). The framework tables still have columns without a zone that hold wall-clock time of that zone. Last check of the time in the data: 2026-12-01 (`docs/evidence/time-zone-check-2026-12-01/`)
+- Identifiers: Hashids short codes are the public identifier of a link by design; click UUIDs are legacy; new external identifiers are ULIDs
+- Personal data: visitor IP addresses, user agents and referrers of clicks; raw IPs are kept `TRACKING_IP_RETENTION_DAYS` (90) days and removed by `ips:prune`
+- Money: none
+
+## Domain
+
+Every panel user is a fully trusted administrator; there are no roles yet. See `docs/01-architecture.md` and the glossary `docs/02-glossary.md`; durable decisions and incidents are in `docs/08-decisions.md`.
+
 <laravel-boost-guidelines>
 === foundation rules ===
 
