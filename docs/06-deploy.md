@@ -77,8 +77,9 @@ installation user `brevity`, mode `700`) holds:
 
 Docker objects: volumes `brevity_redis_data`, `brevity_geoip_data` (the
 MaxMind database shared by every generation) and `brevity_pgsql_data`
-(bundled database); networks `brevity_proxy` (Redis, bundled PostgreSQL)
-and `brevity-apps` (Caddy and the web role, fixed subnet).
+(bundled database); networks `brevity_proxy` (the roles, Redis and a
+bundled PostgreSQL) and `brevity-apps` (Caddy and the web role), both with
+a fixed subnet.
 
 ## Settings
 
@@ -93,6 +94,7 @@ changes anything:
 | `CADDY_PORT` | Behind-host mode: loopback port of the application Caddy (default `8082`) |
 | `CADDY_TRUSTED_PROXY` | Behind-host mode: gateway of `brevity-apps`, the address the host web server connects from. The only source whose `X-Forwarded-*` Caddy keeps |
 | `BREVITY_APPS_SUBNET` | Fixed subnet of `brevity-apps` (default `172.31.250.0/24`) |
+| `BREVITY_BACKEND_SUBNET` | Fixed subnet of `brevity_proxy` (default `172.31.249.0/24`). A database on the host sees Horizon and the scheduler arrive from its gateway, the web role from the gateway of `brevity-apps`: admit both subnets there |
 | `TRUSTED_PROXIES` | Must equal `BREVITY_APPS_SUBNET`: the application trusts only its own Caddy |
 | `BREVITY_DATABASE` | `external`, `bundled` or `host`; `host` also needs `DATABASE_NETWORK`, the Docker network of the host PostgreSQL |
 | `APP_HOST` | Every served name, technical host first. Caddy serves exactly these names; an unknown name gets no certificate |

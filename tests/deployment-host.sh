@@ -43,6 +43,7 @@ case "$*" in
     'ps -q'*project=brevity-gen-*service=scheduler*|'ps -q'*project=brevity-gen-*service=horizon*)
         project=${args#*project=}; project=${project%% *}; echo "$project-${args##*service=}" ;;
     'inspect --format'*config-hash*) echo hash-1 ;;
+    *'.Subnet}}'*brevity_proxy) echo "${TEST_BACKEND_SUBNET:-172.31.249.0/24}" ;;
     *'.Subnet}}'*) echo '172.31.250.0/24' ;;
     *'.Gateway}}'*) echo '172.31.250.1' ;;
     'exec caddy-1 curl'*'/reverse_proxy/upstreams') echo '[{"address":"brevity-web-1:8000","num_requests":0,"fails":0}]' ;;
@@ -141,6 +142,13 @@ touch "$TEST_STATE/caddy"
 grep -q 'Caddy must publish only 127.0.0.1:8082' "$directory/output"
 refuse_log 'docker stop'
 rm -f "$TEST_STATE/caddy"
+
+# A backend network from before the fixed subnet is refused before anything stops or starts.
+: > "$TEST_LOG"
+(export TEST_BACKEND_SUBNET=172.19.0.0/16; expect_failure)
+grep -q 'brevity_proxy network uses 172.19.0.0/16, not BREVITY_BACKEND_SUBNET=172.31.249.0/24' "$directory/output"
+refuse_log 'docker stop'
+refuse_log 'redis'
 
 # First release on the layout before generations: its web keeps serving the host web server
 # until the operator moves it to Caddy; its background roles stop before the migration.

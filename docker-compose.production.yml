@@ -128,9 +128,15 @@ volumes:
   redis_data:
 
 networks:
-  # Generations reach Redis (and the bundled PostgreSQL) here as brevity_proxy.
+  # Generations reach Redis (and the bundled PostgreSQL) here as brevity_proxy. The subnet is
+  # fixed: a database on the host sees Horizon and the scheduler arrive from its gateway and
+  # admits them by this range. deploy-host.sh refuses a network with another subnet.
   proxy:
+    name: brevity_proxy
     driver: bridge
+    ipam:
+      config:
+        - subnet: ${BREVITY_BACKEND_SUBNET:-172.31.249.0/24}
   # Caddy and the web role of every generation. The subnet is fixed: the application trusts
   # X-Forwarded-* only from it (TRUSTED_PROXIES), and its gateway is the address the host web
   # server connects from (CADDY_TRUSTED_PROXY).

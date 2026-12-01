@@ -77,8 +77,8 @@ Caddy приложения — веб-сервер перед FrankenPHP и пе
 
 Объекты Docker: тома `brevity_redis_data`, `brevity_geoip_data` (база
 MaxMind, общая для всех поколений) и `brevity_pgsql_data` (встроенная БД);
-сети `brevity_proxy` (Redis, встроенный PostgreSQL) и `brevity-apps`
-(Caddy и web, закреплённая подсеть).
+сети `brevity_proxy` (роли, Redis и встроенный PostgreSQL) и
+`brevity-apps` (Caddy и web), обе с закреплённой подсетью.
 
 ## Настройки
 
@@ -93,6 +93,7 @@ MaxMind, общая для всех поколений) и `brevity_pgsql_data` 
 | `CADDY_PORT` | Режим behind-host: loopback-порт Caddy приложения (по умолчанию `8082`) |
 | `CADDY_TRUSTED_PROXY` | Режим behind-host: шлюз сети `brevity-apps`, с которого подключается веб-сервер хоста. Единственный источник, чьи `X-Forwarded-*` Caddy сохраняет |
 | `BREVITY_APPS_SUBNET` | Закреплённая подсеть `brevity-apps` (по умолчанию `172.31.250.0/24`) |
+| `BREVITY_BACKEND_SUBNET` | Закреплённая подсеть `brevity_proxy` (по умолчанию `172.31.249.0/24`). БД на хосте видит Horizon и планировщик с её шлюза, а web — со шлюза `brevity-apps`: там пускаются обе подсети |
 | `TRUSTED_PROXIES` | Равен `BREVITY_APPS_SUBNET`: приложение доверяет только своему Caddy |
 | `BREVITY_DATABASE` | `external`, `bundled` или `host`; для `host` нужен ещё `DATABASE_NETWORK` — Docker-сеть PostgreSQL хоста |
 | `APP_HOST` | Все обслуживаемые имена, технический домен первым. Caddy обслуживает ровно их; неизвестное имя сертификат не получает |

@@ -71,6 +71,8 @@ load_settings() {
     export CADDY_SITE_ADDRESSES
     subnet=$(env_value BREVITY_APPS_SUBNET)
     subnet=${subnet:-172.31.250.0/24}
+    backend_subnet=$(env_value BREVITY_BACKEND_SUBNET)
+    backend_subnet=${backend_subnet:-172.31.249.0/24}
     caddy_port=$(env_value CADDY_PORT)
     caddy_port=${caddy_port:-8082}
     # The application trusts X-Forwarded-* from its Caddy only: the brevity-apps subnet.
@@ -231,6 +233,11 @@ own_geoip() {
         -v brevity_geoip_data:/geoip "$digest" -R "$user" /geoip
 }
 
+# The subnet of a Docker network; fails when the network does not exist.
+network_subnet() {
+    docker network inspect --format '{{(index .IPAM.Config 0).Subnet}}' "$1" 2>/dev/null
+}
+
 prepare_entrance() {
     for directory in caddy/data caddy/config; do
         test -d "$directory" && test "$(owner "$directory")" = "$caddy_uid" ||
@@ -243,6 +250,11 @@ prepare_entrance() {
         write_file "$upstream" 644 'import brevity_maintenance'
     fi
     stable config --quiet
+    # Compose does not change the subnet of an existing network. A network created before the
+    # subnet was fixed is recreated once, in a window (docs/06-deploy.md).
+    if current_backend=$(network_subnet brevity_proxy) && test "$current_backend" != "$backend_subnet"; then
+        fail "The brevity_proxy network uses $current_backend, not BREVITY_BACKEND_SUBNET=$backend_subnet; recreate it in a window (docs/06-deploy.md)."
+    fi
     docker volume create brevity_geoip_data >/dev/null
     # A running Redis is never recreated by a release: queues and sessions live in it.
     stable up -d --no-recreate --wait --wait-timeout "$wait_timeout" redis redis-cache
@@ -278,8 +290,10 @@ prepare_entrance() {
         stable up -d --wait --wait-timeout "$wait_timeout" "caddy-$mode"
         caddy=$(caddy_container) || fail 'Caddy did not start.'
     fi
-    test "$(docker network inspect --format '{{(index .IPAM.Config 0).Subnet}}' brevity-apps)" = "$subnet" ||
+    test "$(network_subnet brevity-apps)" = "$subnet" ||
         fail "The brevity-apps network does not use BREVITY_APPS_SUBNET=$subnet."
+    test "$(network_subnet brevity_proxy)" = "$backend_subnet" ||
+        fail "The brevity_proxy network does not use BREVITY_BACKEND_SUBNET=$backend_subnet."
     if test "$mode" = behind-host; then
         published=$(docker port "$caddy" 8080/tcp)
         test "$published" = "127.0.0.1:$caddy_port" ||
