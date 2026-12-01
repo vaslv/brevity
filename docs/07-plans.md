@@ -511,11 +511,6 @@ which zone the stored values are interpreted — look at how the earlier
 
 ### B. CI and quality tooling
 
-**B3. Protect `main` and tags. [approval: GitHub settings]** The
-repository has no rulesets and `main` is unprotected. Create two
-rulesets through the API: `main` — no force-push, no deletion; tags
-`*.*.*` — no update, no deletion. Record them in `docs/06-deploy.md`.
-
 **B4. PHPStan configuration and model docblocks.** Add
 `parseModelCastsMethod: true` and `tmpDir: storage/phpstan` (ignore
 the directory). Delete the hand-written `@property` / `@mixin` blocks

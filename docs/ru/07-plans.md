@@ -480,11 +480,6 @@ env; закрепить `SENTRY_LARAVEL_DSN=""` в `phpunit.xml`. Провери
 
 ### B. CI и инструменты качества
 
-**B3. Защитить `main` и теги. [согласование: настройки GitHub]** В
-репозитории нет rulesets, `main` не защищена. Создать через API два
-ruleset: `main` — без force-push и удаления; теги `*.*.*` — без
-обновления и удаления. Записать их в `docs/06-deploy.md`.
-
 **B4. Конфигурация PHPStan и докблоки моделей.** Добавить
 `parseModelCastsMethod: true` и `tmpDir: storage/phpstan` (каталог — в
 игнор). Удалить ручные блоки `@property` / `@mixin` из всех 16 моделей

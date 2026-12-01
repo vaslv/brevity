@@ -271,7 +271,10 @@ scripts); the image is built only when they pass.
 
 It uses the built-in `GITHUB_TOKEN` with `packages: write`; no extra
 registry, SSH or database secrets are needed, and it never connects to
-the server. The separate `CI` workflow runs the tests and static analysis.
+the server.
+
+Repository rulesets: `main` cannot be force-pushed or deleted; release tags
+(`*.*.*`) cannot be moved or deleted.
 
 Release and SHA tags can be overwritten by a rebuild; `deploy-host.sh`
 resolves the tag to a digest at pull time and runs that digest.
