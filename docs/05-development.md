@@ -121,8 +121,8 @@ Consequences worth knowing:
 - `APP_VERSION`, `SENTRY_RELEASE` and the `org.opencontainers.image.version`
   label contain the same value. A release build uses the Git tag; a build
   from `main` uses `sha-<full commit SHA>`.
-- Builds from `main` publish `latest` and the SHA tag; release builds publish
-  only the release tag. `latest` is a moving image reference, not a version.
+- Builds from `main` publish only the SHA tag; release builds publish only
+  the release tag. There is no `latest` tag.
   Rerunning a build can overwrite release and SHA tags too. Pin the published
   digest (`ghcr.io/vaslv/brevity@sha256:<digest>`) to select an exact image.
 

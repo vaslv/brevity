@@ -6,7 +6,7 @@ Documentation: `docs/readme.md` (English) and `docs/ru/readme.md` (Russian).
 
 ## Stack (check the lock files, do not guess)
 
-- PHP `^8.3`; the production image runs 8.4 on FrankenPHP with Laravel Octane
+- PHP `^8.4`; the production image runs 8.4 on FrankenPHP with Laravel Octane
 - Laravel 13, Filament 5, Livewire 4, Tailwind 4, Vite
 - PostgreSQL, Redis (queues with Horizon, a separate instance for the cache)
 - Running versions: `docs/production-software-versions.md`
@@ -17,11 +17,11 @@ Documentation: `docs/readme.md` (English) and `docs/ru/readme.md` (Russian).
 - Tests, a selection: `vendor/bin/sail artisan test --compact --filter=<Test>`
 - Before a commit: `vendor/bin/sail bin pint --dirty`, `vendor/bin/sail composer quality` (composer audit, Pint, PHPStan), the affected tests
 - Before a release: `vendor/bin/sail composer quality:ci` (the same plus the whole suite) and `sh tests/deployment-host.sh`; after a change of the Caddyfile or proxy trust also `sh tests/caddy-chain.sh`
-- Assets: `vendor/bin/sail npm run build` (also after every Filament update)
+- Assets: `vendor/bin/sail npm run build` (also after every Filament update); `vendor/bin/sail npm run dev` for live reload. There is no `composer run dev` script, whatever the guidelines below say
 
 ## Releases and deploy
 
-- Main branch: `main`; tags are SemVer without a prefix (`1.14.1`), annotated, message `Release <tag>`
+- Main branch: `main`; tags are SemVer without a prefix (`1.14.1`), annotated, message `Release <tag>` (`composer release` writes it when the clone has `git config release.tagMessage 'Release {tag}'`; otherwise the message is the bare tag)
 - A tag builds the image in GitHub Actions and publishes it to GHCR; GitHub takes no part in the deploy
 - Deploy: by hand on the server as the installation user, `sh deploy-host.sh deploy ghcr.io/vaslv/brevity:<tag>` (`docs/06-deploy.md`)
 

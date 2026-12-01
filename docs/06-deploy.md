@@ -299,6 +299,9 @@ by root break the next deploy.
    `ghcr.io/vaslv/brevity@sha256:<digest>`) in `tmux`, with the output in
    a log.
 
+After a deploy that changes the version of a service, update
+`docs/production-software-versions.md`.
+
 Never run `docker compose down -v` on the stable project: it deletes the
 persistent volumes.
 

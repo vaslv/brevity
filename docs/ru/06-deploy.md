@@ -291,6 +291,9 @@ Production обновляется вручную на сервере под по
    `sh deploy-host.sh deploy ghcr.io/vaslv/brevity:<тег>` (или
    `ghcr.io/vaslv/brevity@sha256:<digest>`) в `tmux`, с выводом в лог.
 
+После деплоя, меняющего версию какого-либо сервиса, обновить
+`docs/ru/production-software-versions.md`.
+
 Никогда не выполнять `docker compose down -v` для стабильного проекта:
 команда удалит постоянные тома.
 
