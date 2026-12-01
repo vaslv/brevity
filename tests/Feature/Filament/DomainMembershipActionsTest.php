@@ -54,18 +54,20 @@ class DomainMembershipActionsTest extends TestCase
         );
     }
 
-    public function test_attaching_a_domain_to_the_same_group_twice_does_not_duplicate_the_membership(): void
+    public function test_attaching_a_domain_to_a_group_it_already_belongs_to_is_refused_without_a_duplicate(): void
     {
         $domain = Domain::factory()->create();
         $group = DomainGroup::factory()->create();
         $domain->domainGroups()->attach($group);
 
+        // The select offers only groups the domain is not in; a submitted id outside the
+        // options is a validation error.
         Livewire::test(DomainGroupsRelationManager::class, [
             'ownerRecord' => $domain,
             'pageClass' => ViewDomain::class,
         ])
             ->callAction(TestAction::make('attachToGroup')->table(), ['recordId' => $group->id])
-            ->assertHasNoActionErrors();
+            ->assertHasActionErrors(['recordId']);
 
         $this->assertSame(1, $domain->domainGroups()->count());
     }
