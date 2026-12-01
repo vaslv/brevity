@@ -322,6 +322,13 @@ service or proxy trust, run `sh tests/caddy-chain.sh` locally.
 Two one-time steps. Both need the application stopped, so do them in one
 window, right before deploying 1.14.0.
 
+**`APP_TIMEZONE` must be set.** Its default changed from `UTC` to
+`Europe/Moscow`. An installation without the key would switch zones, and
+columns without a zone (`users`, `personal_access_tokens`, `failed_jobs`,
+`settings`) would be read three hours off: API tokens with an expiry would
+expire early. Set `APP_TIMEZONE` to the zone the installation ran in
+(`UTC` if the key was missing) before the deploy.
+
 **Timestamps written in the wrong zone.** From 1.7.2 to 1.13.x the
 application wrote timestamps in `APP_TIMEZONE`, while the database session
 kept the zone of the server. If the two differed (check:
