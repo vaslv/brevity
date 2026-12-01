@@ -384,8 +384,7 @@ Filament-штатно, по запросу); углублённый health-check
 **Как выполнять.** Один пункт = один коммит (`type(scope): description`)
 в `main`, в указанном порядке, если в пункте не сказано иное. Каждое
 изменение поведения идёт с тестом, сначала красным. Перед каждым
-коммитом: Pint, PHPStan, затронутые тесты; после B1 — `composer
-quality`. Документация (EN + `docs/ru/`) меняется в том же коммите, что
+коммитом: `composer quality` и затронутые тесты. Документация (EN + `docs/ru/`) меняется в том же коммите, что
 и поведение. Пункт удаляется из этого раздела в коммите, который его
 закрывает. Пункты с пометкой **[согласование]** меняют зависимости,
 удаляют отслеживаемые файлы, трогают настройки GitHub или сервер —
@@ -480,18 +479,6 @@ env; закрепить `SENTRY_LARAVEL_DSN=""` в `phpunit.xml`. Провери
 `migrate:rollback`.
 
 ### B. CI и инструменты качества
-
-**B1. `composer quality` и `composer quality:ci`.**
-- `quality`: `composer audit --locked`, `pint --test`, PHPStan.
-  `quality:ci`: `quality` плюс полная тестовая сюита.
-- `config`: `"audit": {"abandoned": "report"}`, `"platform": {"php":
-  "<рантайм образа>"}`; `require.php` → `^8.4` (образ работает на 8.4).
-  **[согласование: изменение `composer.json` и lock]**
-- Удалить скрипт `dev` (запускает `artisan serve` и `queue:listen` —
-  приложение так не работает) и неиспользуемую запись
-  `pestphp/pest-plugin` в `allow-plugins`.
-- `CONTRIBUTING.md` и `docs/05-development.md` переходят на эти два
-  скрипта.
 
 **B2. Усиление GitHub Actions.**
 - `ci.yml`: `permissions: contents: read`, каждый action закреплён по

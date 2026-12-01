@@ -15,8 +15,8 @@ Documentation: `docs/readme.md` (English) and `docs/ru/readme.md` (Russian).
 
 - Start: `vendor/bin/sail up -d`
 - Tests, a selection: `vendor/bin/sail artisan test --compact --filter=<Test>`
-- Before a commit: `vendor/bin/sail bin pint --dirty`, `vendor/bin/sail bin phpstan analyse --memory-limit=1G`, the affected tests
-- Before a release: the whole suite, `vendor/bin/sail artisan test --compact`, plus `sh tests/deployment-host.sh`; after a change of the Caddyfile or proxy trust also `sh tests/caddy-chain.sh`
+- Before a commit: `vendor/bin/sail bin pint --dirty`, `vendor/bin/sail composer quality` (composer audit, Pint, PHPStan), the affected tests
+- Before a release: `vendor/bin/sail composer quality:ci` (the same plus the whole suite) and `sh tests/deployment-host.sh`; after a change of the Caddyfile or proxy trust also `sh tests/caddy-chain.sh`
 - Assets: `vendor/bin/sail npm run build` (also after every Filament update)
 
 ## Releases and deploy

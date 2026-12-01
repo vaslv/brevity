@@ -418,8 +418,7 @@ engineering baseline. Independent of the product stages above.
 **How to execute.** One item = one commit (`type(scope): description`)
 in `main`, in the listed order unless an item says otherwise. Every
 behaviour change ships with a test, written red first. Before each
-commit: Pint, PHPStan, the affected tests; after B1 — `composer
-quality`. Docs (EN + `docs/ru/`) change in the same commit as the
+commit: `composer quality` and the affected tests. Docs (EN + `docs/ru/`) change in the same commit as the
 behaviour. An item is removed from this section in the commit that
 closes it. Items marked **[approval]** change dependencies, delete
 tracked files, or touch GitHub settings or the server — stop and ask
@@ -511,18 +510,6 @@ which zone the stored values are interpreted — look at how the earlier
 `migrate:rollback`.
 
 ### B. CI and quality tooling
-
-**B1. `composer quality` and `composer quality:ci`.**
-- `quality`: `composer audit --locked`, `pint --test`, PHPStan.
-  `quality:ci`: `quality` plus the full test suite.
-- `config`: `"audit": {"abandoned": "report"}`, `"platform": {"php":
-  "<image runtime>"}`; `require.php` → `^8.4` (the image runs 8.4).
-  **[approval: `composer.json`/lock change]**
-- Remove the `dev` script (it runs `artisan serve` and `queue:listen`,
-  neither is how the app runs) and the unused `pestphp/pest-plugin`
-  entry in `allow-plugins`.
-- `CONTRIBUTING.md` and `docs/05-development.md` switch to the two
-  scripts.
 
 **B2. GitHub Actions hardening.**
 - `ci.yml`: `permissions: contents: read`, every action pinned by full

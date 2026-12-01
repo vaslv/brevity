@@ -12,12 +12,11 @@ Artisan, Composer and Node commands with `vendor/bin/sail`.
 
 ## Before you open a PR
 
-Run the full health stack — CI enforces all three:
+Run the checks — CI runs `composer quality:ci`:
 
 ```bash
-vendor/bin/sail bin pint --test        # code style
-vendor/bin/sail bin phpstan analyse --memory-limit=1G   # static analysis
-vendor/bin/sail artisan test --compact # tests
+vendor/bin/sail composer quality      # composer audit, Pint, PHPStan
+vendor/bin/sail composer quality:ci   # the same plus the whole test suite
 ```
 
 - **Every behaviour change ships with a test** (new or updated).
