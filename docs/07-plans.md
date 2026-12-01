@@ -653,13 +653,6 @@ deploy steps are confirmed done; "Outstanding post-deploy steps" in
 `docs/06-deploy.md` (the historical GitLab runbook is already gone). Long-lived
 decisions move to `08-decisions.md` first.
 
-**D5. Small fixes.** Done (2026-11-26): the `DB_HOST` example in
-`docs/06-deploy.md` names a host, not an address. Left: env templates: every key carries a
-comment; keys present in a real production file but missing from
-`.env.production.example` are added (or their absence is commented).
-`docs/ru/02-glossary.md`: add a pointer file to the bilingual
-glossary so the mirror has the same file set.
-
 ### E. Planned code alignment
 
 **E1. JSON translations.** Replace the structured `lang/{en,ru}/*.php`
