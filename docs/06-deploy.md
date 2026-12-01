@@ -337,12 +337,15 @@ from the first row written by 1.7.2 or later (`<since>`, a stored value):
 ```sql
 BEGIN;
 UPDATE links SET created_at = (created_at AT TIME ZONE '<server zone>') AT TIME ZONE '<APP_TIMEZONE>' WHERE created_at >= '<since>';
--- the same for links.deleted_at, links.valid_since, links.valid_until,
--- rules.created_at, clicks.created_at, conditions.created_at,
--- callbacks.created_at, callbacks.last_attempt_at,
+-- the same for links.deleted_at, rules.created_at, clicks.created_at,
+-- conditions.created_at, callbacks.created_at, callbacks.last_attempt_at,
 -- domain_groups.created_at, domain_groups.updated_at
 COMMIT;
 ```
+
+`links.valid_since` and `links.valid_until` are correct when the API set
+them and shifted when the panel did; there is no way to tell which, so
+check each such link by hand.
 
 Afterwards do not deploy a release before 1.14.0: it would write shifted
 timestamps again.

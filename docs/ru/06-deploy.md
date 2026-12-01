@@ -330,12 +330,15 @@ reload. После любого изменения `Caddyfile`, сервиса C
 ```sql
 BEGIN;
 UPDATE links SET created_at = (created_at AT TIME ZONE '<пояс сервера>') AT TIME ZONE '<APP_TIMEZONE>' WHERE created_at >= '<since>';
--- то же для links.deleted_at, links.valid_since, links.valid_until,
--- rules.created_at, clicks.created_at, conditions.created_at,
--- callbacks.created_at, callbacks.last_attempt_at,
+-- то же для links.deleted_at, rules.created_at, clicks.created_at,
+-- conditions.created_at, callbacks.created_at, callbacks.last_attempt_at,
 -- domain_groups.created_at, domain_groups.updated_at
 COMMIT;
 ```
+
+`links.valid_since` и `links.valid_until` верны, если их задал API, и
+сдвинуты, если панель; различить нельзя, поэтому такие ссылки проверяются
+по одной.
 
 После этого релиз старше 1.14.0 не выкатывается: он снова писал бы
 сдвинутое время.
