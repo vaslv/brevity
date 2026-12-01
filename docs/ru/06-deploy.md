@@ -251,13 +251,15 @@ GitHub Actions публикует `ghcr.io/vaslv/brevity` для `linux/amd64`. 
 
 ## Сборка в GitHub
 
-Workflow `.github/workflows/docker.yml`:
+Workflow `.github/workflows/docker.yml` сначала запускает проверки
+`.github/workflows/ci.yml` (`composer quality:ci`, shellcheck скриптов
+деплоя); образ собирается, только если они прошли.
 
 - `pull_request`: проверка Compose-конфигураций, тест скрипта деплоя и
   сборка без публикации;
-- push в `main`: публикация `latest` и `sha-<полный SHA>` в GHCR;
+- push в `main`: публикация `sha-<полный SHA>` в GHCR (тега `latest` нет);
 - push версионного тега вида `1.2.3`: публикация только релизного тега,
-  без изменения `latest` и `sha-<полный SHA>`;
+  без изменения `sha-<полный SHA>`;
 - `workflow_dispatch`: ручной запуск; публикация только для `main` и тегов.
 
 Используется штатный `GITHUB_TOKEN` с `packages: write`; дополнительные

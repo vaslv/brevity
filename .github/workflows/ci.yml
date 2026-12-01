@@ -1,19 +1,24 @@
-# Tests, code style and static analysis for pushes to main and PRs.
-# Docker image builds and publication are handled by docker.yml.
+# Quality checks: composer audit, code style, static analysis, the test suite and a lint of
+# the deploy scripts. docker.yml calls it for pushes to main, release tags and PRs before it
+# builds the image, so a red check blocks the image.
 name: CI
 
 on:
-  push:
-    branches: [main]
-  pull_request:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
-  tests:
+  quality:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
 
     services:
       postgres:
-        image: postgres:17-alpine
+        # The production major; update together with docs/production-software-versions.md.
+        image: postgres:18.6-alpine@sha256:9ba53c7d41ea093baf5c1ba635ba5434c4f979880527d49bb7d9237d3193085b
         env:
           POSTGRES_DB: testing
           POSTGRES_USER: brevity
@@ -27,15 +32,17 @@ jobs:
           --health-retries 5
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
 
-      - uses: shivammathur/setup-php@v2
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
         with:
           php-version: '8.4'
           extensions: bcmath, intl, pcntl, pdo_pgsql, redis, zip
           coverage: none
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
           cache: npm
@@ -52,17 +59,23 @@ jobs:
       - name: Build frontend assets
         run: npm ci && npm run build
 
-      - name: Code style (Pint)
-        run: vendor/bin/pint --test
-
-      - name: Static analysis (PHPStan)
-        run: vendor/bin/phpstan analyse --memory-limit=1G --no-progress
-
-      - name: Tests
-        run: php artisan test --compact
+      - name: Audit, code style, static analysis and tests
+        run: composer quality:ci
         env:
           DB_CONNECTION: pgsql
           DB_HOST: 127.0.0.1
           DB_PORT: 5432
           DB_USERNAME: brevity
           DB_PASSWORD: secret
+
+  shellcheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      # shellcheck ships with the ubuntu runner image.
+      - name: Lint the deploy scripts
+        run: shellcheck deploy-host.sh tests/deployment-host.sh tests/caddy-chain.sh

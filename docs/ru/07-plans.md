@@ -480,19 +480,6 @@ env; закрепить `SENTRY_LARAVEL_DSN=""` в `phpunit.xml`. Провери
 
 ### B. CI и инструменты качества
 
-**B2. Усиление GitHub Actions.**
-- `ci.yml`: `permissions: contents: read`, каждый action закреплён по
-  полному SHA коммита с версией в комментарии, `persist-credentials:
-  false`, запуск `composer quality:ci`; сделать его вызываемым
-  (`workflow_call`) и запускать также для тегов.
-- `docker.yml`: job образа получает `needs` на job качества — красная
-  проверка блокирует сборку. Прекратить публикацию тега `latest`;
-  умолчание `:latest` в `.env.production.example` и подсказке ошибки
-  compose заменить на релизный тег или заглушку digest.
-- Новый job: `shellcheck` по скриптам деплоя.
-- Новый `.github/dependabot.yml`: composer, npm, github-actions,
-  docker, каждый с cooldown.
-
 **B3. Защитить `main` и теги. [согласование: настройки GitHub]** В
 репозитории нет rulesets, `main` не защищена. Создать через API два
 ruleset: `main` — без force-push и удаления; теги `*.*.*` — без

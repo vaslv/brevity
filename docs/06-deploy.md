@@ -258,13 +258,15 @@ visitor reaches Caddy from one bridge address.
 
 ## GitHub builds
 
-Workflow `.github/workflows/docker.yml`:
+Workflow `.github/workflows/docker.yml` first runs the checks of
+`.github/workflows/ci.yml` (`composer quality:ci`, shellcheck of the deploy
+scripts); the image is built only when they pass.
 
 - `pull_request`: validation of the Compose configurations, the
   deployment script test and a build without publishing;
-- push to `main`: publishes `latest` and `sha-<full SHA>` to GHCR;
+- push to `main`: publishes `sha-<full SHA>` to GHCR (there is no `latest` tag);
 - push of a version tag like `1.2.3`: publishes only the release tag,
-  without changing `latest` and `sha-<full SHA>`;
+  without changing `sha-<full SHA>`;
 - `workflow_dispatch`: manual run; publishing only for `main` and tags.
 
 It uses the built-in `GITHUB_TOKEN` with `packages: write`; no extra

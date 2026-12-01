@@ -511,19 +511,6 @@ which zone the stored values are interpreted — look at how the earlier
 
 ### B. CI and quality tooling
 
-**B2. GitHub Actions hardening.**
-- `ci.yml`: `permissions: contents: read`, every action pinned by full
-  commit SHA with the version in a comment, `persist-credentials:
-  false`, run `composer quality:ci`; make it reusable
-  (`workflow_call`) and trigger it for tags too.
-- `docker.yml`: the image job `needs` the quality job, so a red check
-  blocks the build. Stop publishing the `latest` tag; replace the
-  `:latest` default in `.env.production.example` and the compose error
-  hint with a release tag / digest placeholder.
-- New job: `shellcheck` over the deploy scripts.
-- New `.github/dependabot.yml`: composer, npm, github-actions, docker,
-  each with a cooldown.
-
 **B3. Protect `main` and tags. [approval: GitHub settings]** The
 repository has no rulesets and `main` is unprotected. Create two
 rulesets through the API: `main` — no force-push, no deletion; tags
