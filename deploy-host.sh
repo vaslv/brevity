@@ -250,10 +250,13 @@ prepare_entrance() {
         write_file "$upstream" 644 'import brevity_maintenance'
     fi
     stable config --quiet
-    # Compose does not change the subnet of an existing network. A network created before the
-    # subnet was fixed is recreated once, in a window (docs/06-deploy.md).
-    if current_backend=$(network_subnet brevity_proxy) && test "$current_backend" != "$backend_subnet"; then
-        fail "The brevity_proxy network uses $current_backend, not BREVITY_BACKEND_SUBNET=$backend_subnet; recreate it in a window (docs/06-deploy.md)."
+    # The backend network is created here, not by Compose. A network from before the fixed
+    # subnet keeps serving until it is recreated in a window (docs/06-deploy.md).
+    if current_backend=$(network_subnet brevity_proxy); then
+        test "$current_backend" = "$backend_subnet" ||
+            echo "The brevity_proxy network uses $current_backend, not BREVITY_BACKEND_SUBNET=$backend_subnet; recreate it in a window (docs/06-deploy.md)." >&2
+    else
+        docker network create --driver bridge --subnet "$backend_subnet" brevity_proxy >/dev/null
     fi
     docker volume create brevity_geoip_data >/dev/null
     # A running Redis is never recreated by a release: queues and sessions live in it.
@@ -292,8 +295,6 @@ prepare_entrance() {
     fi
     test "$(network_subnet brevity-apps)" = "$subnet" ||
         fail "The brevity-apps network does not use BREVITY_APPS_SUBNET=$subnet."
-    test "$(network_subnet brevity_proxy)" = "$backend_subnet" ||
-        fail "The brevity_proxy network does not use BREVITY_BACKEND_SUBNET=$backend_subnet."
     if test "$mode" = behind-host; then
         published=$(docker port "$caddy" 8080/tcp)
         test "$published" = "127.0.0.1:$caddy_port" ||

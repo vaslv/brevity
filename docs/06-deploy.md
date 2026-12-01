@@ -347,11 +347,12 @@ COMMIT;
 Afterwards do not deploy a release before 1.14.0: it would write shifted
 timestamps again.
 
-**The `brevity_proxy` network gets a fixed subnet.** Compose does not
-change the subnet of an existing network, and `deploy-host.sh` refuses to
-deploy while `brevity_proxy` has another subnet than
-`BREVITY_BACKEND_SUBNET`. A database on the host must admit the new subnet
-before the window. In the window, as the installation user:
+**The `brevity_proxy` network gets a fixed subnet.** `deploy-host.sh`
+creates the network with `BREVITY_BACKEND_SUBNET` when it is missing and
+never recreates it: under running generations that would stop Redis. A
+network from an earlier release keeps serving, and every deploy reports
+its other subnet. A database on the host must admit the new subnet before
+the window. In the window, as the installation user:
 
 1. Put Caddy into maintenance (it answers 503): write
    `import brevity_maintenance` into `caddy/conf/upstream.caddy` and run
@@ -362,8 +363,8 @@ before the window. In the window, as the installation user:
    volume): `docker compose -p brevity --env-file .env -f docker-compose.production.yml rm -sf redis redis-cache`,
    then `docker network rm brevity_proxy`.
 4. Correct the timestamps, if needed (above).
-5. Copy the files of 1.14.0 and deploy it: the deploy starts Redis on the
-   new network, migrates, starts the new generation and switches Caddy from
+5. Copy the files of 1.14.0 and deploy it: the deploy creates the network,
+   starts Redis on it, migrates, starts the new generation and switches Caddy from
    maintenance to it.
 
 ## Outstanding post-deploy steps (development stages 1–4)

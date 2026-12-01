@@ -43,7 +43,9 @@ case "$*" in
     'ps -q'*project=brevity-gen-*service=scheduler*|'ps -q'*project=brevity-gen-*service=horizon*)
         project=${args#*project=}; project=${project%% *}; echo "$project-${args##*service=}" ;;
     'inspect --format'*config-hash*) echo hash-1 ;;
-    *'.Subnet}}'*brevity_proxy) echo "${TEST_BACKEND_SUBNET:-172.31.249.0/24}" ;;
+    *'.Subnet}}'*brevity_proxy)
+        test "${TEST_BACKEND_SUBNET:-}" != none || exit 1
+        echo "${TEST_BACKEND_SUBNET:-172.31.249.0/24}" ;;
     *'.Subnet}}'*) echo '172.31.250.0/24' ;;
     *'.Gateway}}'*) echo '172.31.250.1' ;;
     'exec caddy-1 curl'*'/reverse_proxy/upstreams') echo '[{"address":"brevity-web-1:8000","num_requests":0,"fails":0}]' ;;
@@ -143,13 +145,6 @@ grep -q 'Caddy must publish only 127.0.0.1:8082' "$directory/output"
 refuse_log 'docker stop'
 rm -f "$TEST_STATE/caddy"
 
-# A backend network from before the fixed subnet is refused before anything stops or starts.
-: > "$TEST_LOG"
-(export TEST_BACKEND_SUBNET=172.19.0.0/16; expect_failure)
-grep -q 'brevity_proxy network uses 172.19.0.0/16, not BREVITY_BACKEND_SUBNET=172.31.249.0/24' "$directory/output"
-refuse_log 'docker stop'
-refuse_log 'redis'
-
 # First release on the layout before generations: its web keeps serving the host web server
 # until the operator moves it to Caddy; its background roles stop before the migration.
 : > "$TEST_LOG"
@@ -233,4 +228,16 @@ refuse_log 'up -d --wait --wait-timeout 300 redis'
 (export TEST_IMAGE_USER=''; deploy)
 test "$(active)" = 7
 refuse_log 'entrypoint chown'
-echo 'Host deployment: refusals, legacy layout, migration, probe, reload and health failures, and a full switch passed.'
+# A backend network from before the fixed subnet keeps serving: the release reports it and
+# never recreates it. A missing one is created with the fixed subnet before Redis starts.
+: > "$TEST_LOG"
+(export TEST_BACKEND_SUBNET=172.19.0.0/16; deploy)
+grep -q 'brevity_proxy network uses 172.19.0.0/16, not BREVITY_BACKEND_SUBNET=172.31.249.0/24' "$directory/output"
+refuse_log 'network create'
+refuse_log 'network rm'
+: > "$TEST_LOG"
+(export TEST_BACKEND_SUBNET=none; deploy)
+expect_log 'docker network create --driver bridge --subnet 172.31.249.0/24 brevity_proxy'
+test "$(grep -n 'network create' "$TEST_LOG" | cut -d: -f1)" -lt "$(grep -n 'redis redis-cache' "$TEST_LOG" | cut -d: -f1)"
+
+echo 'Host deployment: refusals, legacy layout, migration, probe, reload and health failures, a full switch and the backend network passed.'
