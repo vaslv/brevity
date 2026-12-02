@@ -480,13 +480,13 @@ env; закрепить `SENTRY_LARAVEL_DSN=""` в `phpunit.xml`. Провери
 
 ### B. CI и инструменты качества
 
-**B7. Паритет локального окружения.** `docker-compose.yml`: запускать
-Octane на FrankenPHP с `--watch` через `SUPERVISOR_PHP_COMMAND`;
-закрепить `redis` и `postgres` на production-версиях из паспорта версий
-(`docs/ru/production-software-versions.md`). `.editorconfig`: секция compose становится
-`[{docker-compose,compose}*.{yml,yaml}]`. Разово на каждый клон,
-описать в `docs/05-development.md`: `git config release.tagMessage
-'Release {tag}'`.
+**B7. Octane в Sail.** Обслуживать приложение через Octane на
+FrankenPHP с `--watch` через `SUPERVISOR_PHP_COMMAND`. Заблокировано:
+статический бинарь FrankenPHP, который скачивает `octane:install`,
+содержит новейший PHP (8.6 у FrankenPHP 1.14.0), сборок с PHP 8.4 в
+релизах нет, а production работает на PHP 8.4. Варианты: запускать
+сервис `laravel.test` из базового образа production или дождаться
+перехода production на PHP статического бинаря.
 
 ### C. Образ, Compose и сервер
 

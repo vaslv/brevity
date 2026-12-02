@@ -17,6 +17,7 @@ services:
             XDEBUG_MODE: '${SAIL_XDEBUG_MODE:-off}'
             XDEBUG_CONFIG: '${SAIL_XDEBUG_CONFIG:-client_host=host.docker.internal}'
             IGNITION_LOCAL_SITES_PATH: '${PWD}'
+            TZ: Europe/Moscow
         volumes:
             - '.:/var/www/html'
             - '${HOME}/.ssh:/home/sail/.ssh:ro'
@@ -27,16 +28,20 @@ services:
             - pgsql
             - redis
     pgsql:
-        image: 'postgres:17-alpine'
+        # The production version; update together with docs/production-software-versions.md.
+        image: 'postgres:18.6-alpine@sha256:9ba53c7d41ea093baf5c1ba635ba5434c4f979880527d49bb7d9237d3193085b'
         ports:
-            - '${FORWARD_DB_PORT:-5432}:5432'
+            - '127.0.0.1:${FORWARD_DB_PORT:-5432}:5432'
         environment:
             PGPASSWORD: '${DB_PASSWORD:-secret}'
             POSTGRES_DB: '${DB_DATABASE}'
             POSTGRES_USER: '${DB_USERNAME}'
             POSTGRES_PASSWORD: '${DB_PASSWORD:-secret}'
+            TZ: Europe/Moscow
+            PGTZ: Europe/Moscow
         volumes:
-            - 'sail-pgsql:/var/lib/postgresql/data'
+            # PostgreSQL 18 keeps its data under a versioned directory of this mount.
+            - 'sail-pgsql-18:/var/lib/postgresql'
             - './vendor/laravel/sail/database/pgsql/create-testing-database.sql:/docker-entrypoint-initdb.d/10-create-testing-database.sql'
         networks:
             - sail
@@ -52,11 +57,15 @@ services:
             retries: 3
             timeout: 5s
     redis:
-        image: 'redis:alpine'
+        # The production version; update together with docs/production-software-versions.md.
+        image: 'redis:8.4.2-alpine@sha256:e1b6db24cb4fdd89f4bc9be09f671ea3bec92fbd7042554f76c34aa2be9b59ad'
+        environment:
+            TZ: Europe/Moscow
         ports:
-            - '${FORWARD_REDIS_PORT:-6379}:6379'
+            - '127.0.0.1:${FORWARD_REDIS_PORT:-6379}:6379'
         volumes:
-            - 'sail-redis:/data'
+            # A new volume: an RDB file of a newer Redis may not load into 8.4.
+            - 'sail-redis-8.4:/data'
         networks:
             - sail
         healthcheck:
@@ -70,7 +79,7 @@ networks:
     sail:
         driver: bridge
 volumes:
-    sail-pgsql:
+    sail-pgsql-18:
         driver: local
-    sail-redis:
+    sail-redis-8.4:
         driver: local

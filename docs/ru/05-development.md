@@ -19,6 +19,12 @@ vendor/bin/sail artisan key:generate
 vendor/bin/sail artisan lang:publish   # публикует строки ядра Laravel en/
 ```
 
+PostgreSQL и Redis работают на версиях production, все контейнеры — в поясе
+`Europe/Moscow`. Клон, созданный до PostgreSQL 18, при следующем
+`sail up -d` получит новые пустые тома (`sail-pgsql-18`, `sail-redis-8.4`):
+заново выполнить `migrate`. Старые тома `sail-pgsql` и `sail-redis`
+остаются, пока не удалить их через `docker volume rm`.
+
 ## Тесты
 
 ```bash

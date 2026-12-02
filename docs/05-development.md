@@ -19,6 +19,12 @@ vendor/bin/sail artisan key:generate
 vendor/bin/sail artisan lang:publish   # publishes Laravel core en/ strings
 ```
 
+PostgreSQL and Redis run the production versions, and every container runs
+in `Europe/Moscow`. A clone from before PostgreSQL 18 gets new, empty volumes
+(`sail-pgsql-18`, `sail-redis-8.4`) on the next `sail up -d`: run `migrate`
+again. The old `sail-pgsql` and `sail-redis` volumes stay until you remove
+them with `docker volume rm`.
+
 ## Tests
 
 ```bash

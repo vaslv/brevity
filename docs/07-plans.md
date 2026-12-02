@@ -511,13 +511,13 @@ which zone the stored values are interpreted — look at how the earlier
 
 ### B. CI and quality tooling
 
-**B7. Local environment parity.** `docker-compose.yml`: run Octane on
-FrankenPHP with `--watch` through `SUPERVISOR_PHP_COMMAND`; pin
-`redis` and `postgres` to the production versions from the version
-passport (`docs/production-software-versions.md`). `.editorconfig`: the compose section becomes
-`[{docker-compose,compose}*.{yml,yaml}]`. One-off per clone, documented
-in `docs/05-development.md`: `git config release.tagMessage 'Release
-{tag}'`.
+**B7. Octane in Sail.** Serve the application with Octane on
+FrankenPHP and `--watch` through `SUPERVISOR_PHP_COMMAND`. Blocked: the
+static FrankenPHP binary that `octane:install` downloads embeds the
+newest PHP (8.6 with FrankenPHP 1.14.0), and no release ships a PHP 8.4
+build, while production runs PHP 8.4. Options: run the `laravel.test`
+service from the production base image, or wait until production moves
+to the PHP of the static binary.
 
 ### C. Image, Compose and server
 
