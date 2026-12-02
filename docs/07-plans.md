@@ -446,17 +446,6 @@ login, failed login and logout with IP and user agent.
 - Tests: successful login, failed login with an existing and with an
   unknown e-mail, logout — each leaves a record.
 
-**A5. Scheduler guards** (`routes/console.php`).
-- Every task: `withoutOverlapping()` with an expiry longer than the
-  task can run.
-- Tasks that write data or call out (`callbacks` redispatch,
-  `sanctum:prune-expired`, `ips:prune`, later the auth-log purge):
-  `onOneServer()`, `sentryMonitor()`, and `runInBackground()` when they
-  can exceed 5 seconds.
-- The 10-second heartbeat and the Horizon snapshot only get
-  `withoutOverlapping()`.
-- Test: iterate `Schedule::events()` and assert the flags per command.
-
 **A6. Explicit job limits.** `RecordClickJob`: add `$backoff` and
 `$timeout`. `SendCallbackJob`: add `$timeout` above the 10 s HTTP
 timeout. `UpdateGeoDatabaseJob`: add `$tries` and `$backoff` (keep

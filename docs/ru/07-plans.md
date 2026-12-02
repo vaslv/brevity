@@ -412,17 +412,6 @@ Filament-штатно, по запросу); углублённый health-check
 - Тесты: успешный вход, неудачный вход с существующим и с неизвестным
   e-mail, выход — каждый оставляет запись.
 
-**A5. Защиты планировщика** (`routes/console.php`).
-- Каждая задача: `withoutOverlapping()` со сроком больше максимальной
-  длительности задачи.
-- Задачи, которые пишут данные или ходят наружу (повторная отправка
-  `callbacks`, `sanctum:prune-expired`, `ips:prune`, позже очистка
-  журнала входов): `onOneServer()`, `sentryMonitor()` и
-  `runInBackground()`, если они могут идти дольше 5 секунд.
-- Десятисекундный heartbeat и снимок Horizon получают только
-  `withoutOverlapping()`.
-- Тест: пройти по `Schedule::events()` и проверить флаги по командам.
-
 **A6. Явные лимиты задач.** `RecordClickJob`: добавить `$backoff` и
 `$timeout`. `SendCallbackJob`: добавить `$timeout` больше 10-секундного
 HTTP-таймаута. `UpdateGeoDatabaseJob`: добавить `$tries` и `$backoff`
