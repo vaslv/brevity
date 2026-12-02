@@ -480,12 +480,6 @@ env; закрепить `SENTRY_LARAVEL_DSN=""` в `phpunit.xml`. Провери
 
 ### B. CI и инструменты качества
 
-**B6. Rector как метрика. [согласование: новые dev-зависимости]**
-`rector/rector` + `driftingly/rector-laravel`, `rector.php` для `app/`
-с PHP-сетами и Laravel-сетами code quality и collection. Сначала
-только `--dry-run`; применение предложений — отдельная работа по
-подсистемам.
-
 **B7. Паритет локального окружения.** `docker-compose.yml`: запускать
 Octane на FrankenPHP с `--watch` через `SUPERVISOR_PHP_COMMAND`;
 закрепить `redis` и `postgres` на production-версиях из паспорта версий

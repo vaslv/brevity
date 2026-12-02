@@ -511,12 +511,6 @@ which zone the stored values are interpreted — look at how the earlier
 
 ### B. CI and quality tooling
 
-**B6. Rector as a metric. [approval: new dev dependencies]**
-`rector/rector` + `driftingly/rector-laravel`, `rector.php` covering
-`app/` with the PHP sets and the Laravel code-quality and collection
-sets. Only `--dry-run` at first; applying suggestions is separate work
-per subsystem.
-
 **B7. Local environment parity.** `docker-compose.yml`: run Octane on
 FrankenPHP with `--watch` through `SUPERVISOR_PHP_COMMAND`; pin
 `redis` and `postgres` to the production versions from the version

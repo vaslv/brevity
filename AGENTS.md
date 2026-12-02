@@ -17,6 +17,7 @@ Documentation: `docs/readme.md` (English) and `docs/ru/readme.md` (Russian).
 - Tests, a selection: `vendor/bin/sail artisan test --compact --filter=<Test>`
 - Before a commit: `vendor/bin/sail bin pint --dirty`, `vendor/bin/sail composer quality` (composer audit, Pint, PHPStan), the affected tests
 - Before a release: `vendor/bin/sail composer quality:ci` (the same plus the whole suite) and `sh tests/deployment-host.sh`; after a change of the Caddyfile or proxy trust also `sh tests/caddy-chain.sh`
+- Refactoring metric, not a gate: `vendor/bin/sail bin rector --dry-run`; apply suggestions per subsystem, only where tests cover them
 - Assets: `vendor/bin/sail npm run build` (also after every Filament update); `vendor/bin/sail npm run dev` for live reload. There is no `composer run dev` script, whatever the guidelines below say
 
 ## Releases and deploy
