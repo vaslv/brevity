@@ -6,7 +6,7 @@
 
 | Сервис | Версия | Проверено | Как |
 |---|---|---|---|
-| Образ приложения | 1.14.1 (`ghcr.io/vaslv/brevity@sha256:6ecdd5b6…`) | 2026-12-01 | `.deploy/active.env` |
+| Образ приложения | 1.14.2 (`ghcr.io/vaslv/brevity@sha256:9a687328…`) | 2026-12-02 | `.deploy/active.env` |
 | PHP | 8.4.27 | 2026-12-01 | `php -r 'echo PHP_VERSION;'` в роли web |
 | FrankenPHP | 1.13.2 (внутри Caddy 2.11.7) | 2026-12-01 | `frankenphp version` в роли web |
 | Laravel | 13.43.0 | 2026-12-01 | `php artisan --version` |

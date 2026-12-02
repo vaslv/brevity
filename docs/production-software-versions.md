@@ -6,7 +6,7 @@ running services. Update this file after every check and every update
 
 | Service | Version | Checked | How |
 |---|---|---|---|
-| Application image | 1.14.1 (`ghcr.io/vaslv/brevity@sha256:6ecdd5b6…`) | 2026-12-01 | `.deploy/active.env` |
+| Application image | 1.14.2 (`ghcr.io/vaslv/brevity@sha256:9a687328…`) | 2026-12-02 | `.deploy/active.env` |
 | PHP | 8.4.27 | 2026-12-01 | `php -r 'echo PHP_VERSION;'` in the web role |
 | FrankenPHP | 1.13.2 (Caddy 2.11.7 inside) | 2026-12-01 | `frankenphp version` in the web role |
 | Laravel | 13.43.0 | 2026-12-01 | `php artisan --version` |
