@@ -76,6 +76,12 @@ local script in the repo):
 composer release
 ```
 
+Once per clone, set the tag message, otherwise the message is the bare tag:
+
+```bash
+git config release.tagMessage 'Release {tag}'
+```
+
 Run it wherever git + SSH keys for pushing are available; from inside
 Sail you can create the commit and tag, but answer `n` to the push
 prompt and push from the host

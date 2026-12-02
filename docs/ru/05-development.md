@@ -73,6 +73,12 @@ vendor/bin/sail bin pint --dirty --format agent
 composer release
 ```
 
+Один раз на клон задать сообщение тега, иначе сообщением будет сам тег:
+
+```bash
+git config release.tagMessage 'Release {tag}'
+```
+
 Запускать там, где есть git + SSH-ключи для пуша; из Sail можно
 создать коммит и тег, но на вопрос о пуше ответить `n` и запушить
 с хоста (`git push origin main && git push origin <тег>`).
