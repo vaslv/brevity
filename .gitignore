@@ -54,3 +54,4 @@ frankenphp-worker.php
 /*.sql
 /*.dump
 /*.csv
+/storage/phpstan

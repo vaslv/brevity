@@ -511,14 +511,6 @@ which zone the stored values are interpreted — look at how the earlier
 
 ### B. CI and quality tooling
 
-**B4. PHPStan configuration and model docblocks.** Add
-`parseModelCastsMethod: true` and `tmpDir: storage/phpstan` (ignore
-the directory). Delete the hand-written `@property` / `@mixin` blocks
-from all 16 models — types come from migrations and `casts()`. If
-Larastan loses columns created through raw SQL, commit a schema dump
-(`schema:dump`) instead of restoring docblocks. No baseline, no
-`@phpstan-ignore`.
-
 **B5. PHPStan level ratchet 5 → max.** One commit per level; fix at
 the source. The level is never lowered.
 

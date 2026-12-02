@@ -6,34 +6,10 @@ use App\Models\Relations\BelongsToManyDomainGroups;
 use App\Models\Relations\HasManyLinks;
 use App\Services\Links\Domains\DomainName;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Carbon;
 use League\Uri\Uri;
 
-/**
- * @property int $id
- * @property string $value
- * @property bool $is_default
- * @property Carbon $created_at
- * @property-read string $url
- * @property-read string $display_domain
- * @property-read Collection<int, DomainGroup> $domainGroups
- * @property-read int|null $domain_groups_count
- * @property-read Collection<int, Link> $links
- * @property-read int|null $links_count
- *
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Domain newModelQuery()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Domain newQuery()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Domain query()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Domain whereCreatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Domain whereId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Domain whereIsDefault($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Domain whereValue($value)
- *
- * @mixin \Eloquent
- */
 class Domain extends Model
 {
     use BelongsToManyDomainGroups;

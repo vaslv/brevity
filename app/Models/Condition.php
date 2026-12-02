@@ -6,22 +6,6 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 
-/**
- * @property int $id
- * @property string $type
- * @property array<array-key, mixed> $data
- * @property Carbon $created_at
- *
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Condition newModelQuery()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Condition newQuery()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Condition query()
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Condition whereCreatedAt($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Condition whereData($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Condition whereId($value)
- * @method static \Illuminate\Database\Eloquent\Builder<static>|Condition whereType($value)
- *
- * @mixin \Eloquent
- */
 class Condition extends Model
 {
     use HasFactory;
