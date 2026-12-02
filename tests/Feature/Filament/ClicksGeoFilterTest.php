@@ -6,6 +6,7 @@ use App\Filament\Resources\Clicks\Pages\ListClicks;
 use App\Filament\Resources\Clicks\Pages\ViewClick;
 use App\Models\Click;
 use App\Models\GeoLocation;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -61,5 +62,17 @@ class ClicksGeoFilterTest extends TestCase
             ->assertSee('US')
             ->assertSee('California')
             ->assertSee('San Francisco');
+    }
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // Resources have policies: the panel pages need an authenticated user.
+        $this->actingAs(User::query()->create([
+            'name' => 'Admin',
+            'email' => 'admin@example.test',
+            'password' => 'password',
+        ]));
     }
 }

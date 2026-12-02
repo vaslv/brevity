@@ -434,18 +434,6 @@ the application zone.
 
 ### A. Security and production hygiene
 
-**A2. A policy for every Filament resource.** There is no
-`app/Policies`; `User::canAccessPanel()` returns `true`.
-- Generate a policy per model behind the 14 resources
-  (`make:policy --model`). All users are administrators, so every
-  ability returns `true` for an authenticated user — through one shared
-  trait or base class, so that roles can be introduced later in a
-  single place. Keep the existing restrictions as they are (read-only
-  resources, `RestrictedDeleteAction`, no force-delete on links).
-- Settings: register a policy for the settings model of the package.
-- Tests: a guest gets no access; a user reaches list/view/create/edit
-  of each resource; the existing restrictions still hold.
-
 **A3. Authentication log. [approval: new dependencies]** Record every
 login, failed login and logout with IP and user agent.
 - Check that `rappasoft/laravel-authentication-log` and

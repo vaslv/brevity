@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Policies\PersonalAccessTokenPolicy;
+use App\Policies\SettingPolicy;
 use App\Services\Links\Clicks\BotDetector;
 use App\Services\Links\Clicks\DeviceDetectorBotDetector;
 use App\Services\Links\Conditions\DeviceDetectorDeviceTypeDetector;
@@ -13,9 +15,12 @@ use Filament\Support\Facades\FilamentTimezone;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
+use Laravel\Sanctum\PersonalAccessToken;
+use Vaslv\LaravelSettings\Models\Setting;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -24,6 +29,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Models of packages are outside the App\\Models → App\\Policies discovery.
+        Gate::policy(Setting::class, SettingPolicy::class);
+        Gate::policy(PersonalAccessToken::class, PersonalAccessTokenPolicy::class);
+
         if (app()->environment('production')) {
             URL::forceScheme('https');
 

@@ -5,6 +5,7 @@ namespace Tests\Feature\Filament;
 use App\Filament\Resources\Clicks\Pages\ListClicks;
 use App\Filament\Resources\UserAgents\Pages\ListUserAgents;
 use App\Models\Click;
+use App\Models\User;
 use App\Models\UserAgent;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
@@ -67,5 +68,17 @@ class ClicksBotFilterTest extends TestCase
             ->filterTable('is_bot', false)
             ->assertCanSeeTableRecords([$human])
             ->assertCanNotSeeTableRecords([$bot]);
+    }
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // Resources have policies: the panel pages need an authenticated user.
+        $this->actingAs(User::query()->create([
+            'name' => 'Admin',
+            'email' => 'admin@example.test',
+            'password' => 'password',
+        ]));
     }
 }

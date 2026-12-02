@@ -6,6 +6,7 @@ use App\Filament\Resources\Links\Pages\EditLink;
 use App\Filament\Resources\Links\Pages\ListLinks;
 use App\Models\Link;
 use App\Models\LinkClickCounter;
+use App\Models\User;
 use Filament\Actions\DeleteAction;
 use Filament\Support\Facades\FilamentTimezone;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -103,5 +104,17 @@ class LinkLifecycleAdminTest extends TestCase
             ->fillForm(['valid_until' => now()->addDay()->format('Y-m-d H:i')])
             ->call('save')
             ->assertHasFormErrors(['valid_until']);
+    }
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // Resources have policies: the panel pages need an authenticated user.
+        $this->actingAs(User::query()->create([
+            'name' => 'Admin',
+            'email' => 'admin@example.test',
+            'password' => 'password',
+        ]));
     }
 }

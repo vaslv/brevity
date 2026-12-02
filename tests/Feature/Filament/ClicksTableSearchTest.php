@@ -6,6 +6,7 @@ use App\Filament\Resources\Clicks\Pages\ListClicks;
 use App\Models\Click;
 use App\Models\Link;
 use App\Models\Url;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -41,6 +42,18 @@ class ClicksTableSearchTest extends TestCase
         Livewire::test(ListClicks::class)
             ->searchTable('alpha.example')
             ->assertCanNotSeeTableRecords([$clickA, $clickB]);
+    }
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // Resources have policies: the panel pages need an authenticated user.
+        $this->actingAs(User::query()->create([
+            'name' => 'Admin',
+            'email' => 'admin@example.test',
+            'password' => 'password',
+        ]));
     }
 
     /**

@@ -5,6 +5,7 @@ namespace Tests\Feature\Filament;
 use App\Filament\Resources\Links\Pages\ListLinks;
 use App\Models\Link;
 use App\Models\LinkClickCounter;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -61,5 +62,17 @@ class LinksClickCountersColumnTest extends TestCase
         Livewire::test(ListLinks::class)
             ->sortTable('click_counters_sum_count', 'asc')
             ->assertCanSeeTableRecords([$zero, $quiet, $busy], inOrder: true);
+    }
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // Resources have policies: the panel pages need an authenticated user.
+        $this->actingAs(User::query()->create([
+            'name' => 'Admin',
+            'email' => 'admin@example.test',
+            'password' => 'password',
+        ]));
     }
 }
