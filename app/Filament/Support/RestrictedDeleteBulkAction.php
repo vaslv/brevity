@@ -10,15 +10,21 @@ use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 
 /**
- * A DeleteBulkAction that turns a foreign-key restriction (Postgres SQLSTATE
- * 23503) into a friendly notification instead of an unhandled 500. Used on the
- * dictionary/Service tables whose rows are referenced by restrictOnDelete FKs
+ * A DeleteBulkAction that turns a foreign-key restriction (see
+ * RESTRICTION_STATES) into a friendly notification instead of an unhandled
+ * 500. Used on the dictionary/Service tables whose rows are referenced by restrictOnDelete FKs
  * (e.g. a Url still referenced by clicks/rules cannot be deleted). The deletes
  * run in a transaction so a single restricted row leaves the whole batch intact.
  */
 class RestrictedDeleteBulkAction
 {
-    private const FOREIGN_KEY_VIOLATION = '23503';
+    /**
+     * SQLSTATEs of a restricted delete: PostgreSQL 18 reports restrictOnDelete as
+     * restrict_violation (23001), earlier majors as foreign_key_violation (23503).
+     *
+     * @var list<string>
+     */
+    private const RESTRICTION_STATES = ['23001', '23503'];
 
     public static function make(): DeleteBulkAction
     {
@@ -29,7 +35,7 @@ class RestrictedDeleteBulkAction
                         static fn () => $records->each(static fn (Model $record) => $record->delete())
                     );
                 } catch (QueryException $e) {
-                    if ((string) $e->getCode() !== self::FOREIGN_KEY_VIOLATION) {
+                    if (! in_array((string) $e->getCode(), self::RESTRICTION_STATES, true)) {
                         throw $e;
                     }
 
