@@ -6,6 +6,7 @@ use App\Models\Link;
 use App\Models\Rule;
 use App\Models\RuleVariant;
 use Illuminate\Http\Request;
+use LogicException;
 
 /**
  * Picks a winning rule's target when it runs an A/B split (GAP-04).
@@ -25,7 +26,7 @@ readonly class RuleVariantSelector
         $variants = $rule->variants;
 
         if ($variants->isEmpty()) {
-            return ['url_id' => $rule->url_id, 'url_value' => $rule->url->value, 'variant' => null];
+            return ['url_id' => $rule->url_id, 'url_value' => $this->urlValue($rule), 'variant' => null];
         }
 
         $totalWeight = (int) $variants->sum('weight');
@@ -34,7 +35,7 @@ readonly class RuleVariantSelector
         // or raw SQL past the API's weight >= 1 rule and the DB CHECK): fall back
         // to the rule's own url instead of a modulo-by-zero 500 on the hot path (r47).
         if ($totalWeight <= 0) {
-            return ['url_id' => $rule->url_id, 'url_value' => $rule->url->value, 'variant' => null];
+            return ['url_id' => $rule->url_id, 'url_value' => $this->urlValue($rule), 'variant' => null];
         }
 
         $bucket = $this->stickyBucket($link, $request, $totalWeight);
@@ -43,7 +44,7 @@ readonly class RuleVariantSelector
         foreach ($variants as $variant) {
             $cumulative += $variant->weight;
             if ($bucket < $cumulative) {
-                return ['url_id' => $variant->url_id, 'url_value' => $variant->url->value, 'variant' => $variant];
+                return ['url_id' => $variant->url_id, 'url_value' => $this->urlValue($variant), 'variant' => $variant];
             }
         }
 
@@ -51,7 +52,7 @@ readonly class RuleVariantSelector
         // total-safe fallback rather than returning nothing.
         $last = $variants->last();
 
-        return ['url_id' => $last->url_id, 'url_value' => $last->url->value, 'variant' => $last];
+        return ['url_id' => $last->url_id, 'url_value' => $this->urlValue($last), 'variant' => $last];
     }
 
     private function stickyBucket(Link $link, Request $request, int $totalWeight): int
@@ -59,5 +60,12 @@ readonly class RuleVariantSelector
         $key = ($request->ip() ?? '').'|'.($request->userAgent() ?? '').'|'.$link->id;
 
         return crc32($key) % $totalWeight;
+    }
+
+    private function urlValue(Rule|RuleVariant $target): string
+    {
+        $url = $target->url ?? throw new LogicException($target::class." {$target->id} has no url.");
+
+        return $url->value;
     }
 }

@@ -3,8 +3,10 @@
 namespace App\Http\Resources;
 
 use App\Models\Rule;
+use App\Models\RuleVariant;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use LogicException;
 
 /**
  * @property Rule $resource
@@ -21,7 +23,7 @@ class RuleResource extends JsonResource
         $conditions = $this->resource->conditions;
 
         return [
-            'url' => $this->resource->url->value,
+            'url' => ($this->resource->url ?? throw new LogicException("Rule {$this->resource->id} has no url."))->value,
             'conditions' => ConditionResource::collection($conditions),
             // Deprecated (RUL-01): the single `condition` field is kept for
             // legacy clients — the first condition, or null when unconditional.
@@ -29,8 +31,8 @@ class RuleResource extends JsonResource
             'condition' => $conditions->isNotEmpty()
                 ? ConditionResource::make($conditions->first())
                 : null,
-            'variants' => $this->resource->variants->map(fn ($variant): array => [
-                'url' => $variant->url->value,
+            'variants' => $this->resource->variants->map(fn (RuleVariant $variant): array => [
+                'url' => ($variant->url ?? throw new LogicException("Rule variant {$variant->id} has no url."))->value,
                 'weight' => $variant->weight,
                 'label' => $variant->label,
             ])->all(),

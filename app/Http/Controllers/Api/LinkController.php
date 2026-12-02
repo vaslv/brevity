@@ -8,8 +8,10 @@ use App\Http\Requests\UpdateLinkRequest;
 use App\Http\Resources\LinkResource;
 use App\Http\Resources\LinkWithStatsResource;
 use App\Models\Link;
+use App\Models\Service;
 use App\Services\Links\LinkCreator;
 use App\Services\Links\LinkUpdater;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Throwable;
@@ -23,7 +25,7 @@ class LinkController extends Controller
         // query-count or timing difference reveals other tenants' codes.
         $link = Link::query()
             ->where('code', $code)
-            ->where('service_id', $request->user()->id)
+            ->where('service_id', $this->service($request)->id)
             ->with(['rules.conditions', 'rules.url', 'rules.variants.url', 'clickCounters', 'domain'])
             ->first();
 
@@ -52,7 +54,7 @@ class LinkController extends Controller
         // soft-deleted codes all take the identical path to 404.
         $link = Link::query()
             ->where('code', $code)
-            ->where('service_id', $request->user()->id)
+            ->where('service_id', $this->service($request)->id)
             ->first();
 
         if ($link === null) {
@@ -62,5 +64,19 @@ class LinkController extends Controller
         // validated() of a `sometimes` request carries only the keys the
         // client sent — exactly the sentinel semantics LinkUpdater expects.
         return LinkResource::make($linkUpdater->update($link, $request->validated()));
+    }
+
+    /**
+     * The API is authenticated as a Service; any other caller is refused.
+     */
+    private function service(Request $request): Service
+    {
+        $service = $request->user();
+
+        if (! $service instanceof Service) {
+            throw new AuthorizationException;
+        }
+
+        return $service;
     }
 }

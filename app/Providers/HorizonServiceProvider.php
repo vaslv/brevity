@@ -33,7 +33,9 @@ class HorizonServiceProvider extends HorizonApplicationServiceProvider
         // panel access. Today every User can access the panel; if a future
         // users.is_admin flag gates canAccessPanel(), it gates Horizon too.
         Gate::define('viewHorizon', function (?User $user = null): bool {
-            return $user?->canAccessPanel(Filament::getPanel('main')) ?? false;
+            $panel = Filament::getPanel('main');
+
+            return $panel !== null && ($user?->canAccessPanel($panel) ?? false);
         });
     }
 }

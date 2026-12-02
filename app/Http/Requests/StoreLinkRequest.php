@@ -10,6 +10,7 @@ use App\Services\Links\Domains\DomainSelectionStrategy;
 use App\Services\Links\LinkCreator;
 use App\Services\Links\TransitionMode;
 use App\Services\Links\UrlNormalizer;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -36,6 +37,12 @@ class StoreLinkRequest extends FormRequest
      */
     public function linkData(): array
     {
+        $service = $this->user();
+
+        if (! $service instanceof Service) {
+            throw new AuthorizationException;
+        }
+
         // rules() guarantees this shape; PHPStan cannot see through the validator.
         // @phpstan-ignore return.type
         return [
@@ -51,7 +58,7 @@ class StoreLinkRequest extends FormRequest
                 'domain_group',
                 'rules',
             ]),
-            'service_id' => $this->user()->id,
+            'service_id' => $service->id,
         ];
     }
 

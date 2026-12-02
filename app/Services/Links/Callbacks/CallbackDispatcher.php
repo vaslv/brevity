@@ -5,6 +5,7 @@ namespace App\Services\Links\Callbacks;
 use App\Jobs\SendCallbackJob;
 use App\Models\Callback;
 use App\Models\Click;
+use LogicException;
 
 readonly class CallbackDispatcher
 {
@@ -12,13 +13,13 @@ readonly class CallbackDispatcher
 
     public function dispatchForClick(Click $click): void
     {
-        $link = $click->link;
+        $link = $click->link ?? throw new LogicException("Click {$click->id} has no link.");
 
         if ($link->callback_data === null) {
             return;
         }
 
-        $callbackUrl = $link->service->callback_url;
+        $callbackUrl = ($link->service ?? throw new LogicException("Link {$link->id} has no service."))->callback_url;
 
         if ($callbackUrl === null) {
             return;

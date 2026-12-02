@@ -3,6 +3,8 @@
 namespace App\Services\Links\Callbacks;
 
 use App\Models\Click;
+use LogicException;
+use RuntimeException;
 
 readonly class CallbackDataRenderer
 {
@@ -22,19 +24,24 @@ readonly class CallbackDataRenderer
      */
     private function buildVariables(Click $click): array
     {
+        $link = $click->link ?? throw new LogicException("Click {$click->id} has no link.");
+        $url = $click->url ?? throw new LogicException("Click {$click->id} has no url.");
+        // NOT NULL in the schema; Larastan reads every timestampTz column as nullable.
+        $createdAt = $click->created_at ?? throw new LogicException("Click {$click->id} has no created_at.");
+
         return [
             'click.id' => (string) $click->id,
-            'click.created_at' => $click->created_at->copy()->utc()->toIso8601String(),
+            'click.created_at' => $createdAt->copy()->utc()->toIso8601String(),
             'click.is_bot' => ($click->userAgent->is_bot ?? false) ? 'true' : 'false',
             'click.ip' => $click->ipAddress->value ?? '',
-            'click.url' => $click->url->value,
+            'click.url' => $url->value,
             'click.referrer' => $click->referrer->value ?? '',
             'click.user_agent' => $click->userAgent->value ?? '',
             'click.variant' => $this->variantLabel($click),
             ...$this->queryVariables($click),
             'link.id' => (string) $click->link_id,
-            'link.code' => (string) $click->link->code,
-            'link.title' => $click->link->title ?? '',
+            'link.code' => (string) $link->code,
+            'link.title' => $link->title ?? '',
         ];
     }
 
@@ -91,7 +98,7 @@ readonly class CallbackDataRenderer
                 return $variables[$matches[1]] ?? $matches[0];
             },
             $template
-        );
+        ) ?? throw new RuntimeException('Rendering a callback template failed: '.preg_last_error_msg());
     }
 
     /**
