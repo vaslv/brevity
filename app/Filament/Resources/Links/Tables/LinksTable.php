@@ -24,7 +24,8 @@ class LinksTable
         return $table
             // Second aggregate for the clicks column description: the main
             // state (total) is loaded by the column's ->sum() itself.
-            ->modifyQueryUsing(fn (Builder $query): Builder => $query->withSum(
+            // The short-URL column reads the link's domain; load it with the page.
+            ->modifyQueryUsing(fn (Builder $query): Builder => $query->with('domain')->withSum(
                 ['clickCounters as non_bot_clicks_sum' => fn (Builder $q) => $q->where('is_bot', false)],
                 'count',
             ))

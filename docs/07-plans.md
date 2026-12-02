@@ -446,12 +446,6 @@ login, failed login and logout with IP and user agent.
 - Tests: successful login, failed login with an existing and with an
   unknown e-mail, logout — each leaves a record.
 
-**A4. `Model::shouldBeStrict()` outside production.** Add
-`Model::shouldBeStrict(! $this->app->isProduction())` to
-`AppServiceProvider::boot()`. Run the whole suite; fix every lazy-load
-with `with()` / `load()` at the query, every missing attribute at its
-source. No `withoutStrict` escapes.
-
 **A5. Scheduler guards** (`routes/console.php`).
 - Every task: `withoutOverlapping()` with an expiry longer than the
   task can run.

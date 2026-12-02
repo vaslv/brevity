@@ -13,6 +13,7 @@ use App\Services\Links\Geo\MaxMindGeoLocator;
 use App\Support\TrustedProxies;
 use Filament\Support\Facades\FilamentTimezone;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -29,9 +30,13 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        // Models of packages are outside the App\\Models → App\\Policies discovery.
+        // Models of packages are outside the App\Models → App\Policies discovery.
         Gate::policy(Setting::class, SettingPolicy::class);
         Gate::policy(PersonalAccessToken::class, PersonalAccessTokenPolicy::class);
+
+        // Lazy loading, silently discarded attributes and missing attributes
+        // throw everywhere but production, so tests catch them.
+        Model::shouldBeStrict(! $this->app->isProduction());
 
         if (app()->environment('production')) {
             URL::forceScheme('https');
