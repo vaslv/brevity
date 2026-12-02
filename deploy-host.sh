@@ -39,7 +39,7 @@ load_settings() {
     # environment of Compose, KEY: is an accepted form too, and a byte order mark may lead.
     bom=$(printf '\357\273\277')
     for key in APP_VERSION SENTRY_RELEASE; do
-        ! LC_ALL=C grep -Eq "^($bom|[[:space:]])*(export[[:space:]]+)?$key[[:space:]]*(=|:|\$)" .env ||
+        ! LC_ALL=C grep -Eq "^($bom|[[:space:]])*(export[[:space:]]+)?${key}[[:space:]]*(=|:|\$)" .env ||
             fail "Remove $key from .env: the image sets it from the release tag."
     done
     mode=$(env_value CADDY_MODE)

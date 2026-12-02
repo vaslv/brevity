@@ -231,11 +231,13 @@ refuse_log 'entrypoint chown'
 # A backend network from before the fixed subnet keeps serving: the release reports it and
 # never recreates it. A missing one is created with the fixed subnet before Redis starts.
 : > "$TEST_LOG"
+# shellcheck disable=SC2030 # the subshell scopes the fake subnet to this one deploy
 (export TEST_BACKEND_SUBNET=172.19.0.0/16; deploy)
 grep -q 'brevity_proxy network uses 172.19.0.0/16, not BREVITY_BACKEND_SUBNET=172.31.249.0/24' "$directory/output"
 refuse_log 'network create'
 refuse_log 'network rm'
 : > "$TEST_LOG"
+# shellcheck disable=SC2031 # the subshell scopes the fake subnet to this one deploy
 (export TEST_BACKEND_SUBNET=none; deploy)
 expect_log 'docker network create --driver bridge --subnet 172.31.249.0/24 brevity_proxy'
 test "$(grep -n 'network create' "$TEST_LOG" | cut -d: -f1)" -lt "$(grep -n 'redis redis-cache' "$TEST_LOG" | cut -d: -f1)"
