@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Links\Tables;
 
 use App\Models\Domain;
+use App\Models\Link;
 use App\Services\Links\Domains\DomainName;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
@@ -24,7 +25,7 @@ class LinksTable
             // Second aggregate for the clicks column description: the main
             // state (total) is loaded by the column's ->sum() itself.
             ->modifyQueryUsing(fn (Builder $query): Builder => $query->withSum(
-                ['clickCounters as non_bot_clicks_sum' => fn ($q) => $q->where('is_bot', false)],
+                ['clickCounters as non_bot_clicks_sum' => fn (Builder $q) => $q->where('is_bot', false)],
                 'count',
             ))
             ->columns([
@@ -35,7 +36,7 @@ class LinksTable
                     ->label(__('resources/link.fields.short_url'))
                     ->copyable()
                     ->copyMessage(__('resources/link.fields.short_url_copied'))
-                    ->searchable(query: fn ($query, string $search) => $query->where('code', 'ilike', "%{$search}%")),
+                    ->searchable(query: fn (Builder $query, string $search) => $query->where('code', 'ilike', "%{$search}%")),
                 // Click totals come from the pre-aggregated slot counters, not
                 // COUNT over clicks (see docs/01-architecture.md) — the clicks
                 // table grows unbounded, the counters stay ~200 rows per link max.
@@ -43,10 +44,14 @@ class LinksTable
                     ->label(__('resources/link.fields.clicks_count'))
                     ->sum('clickCounters', 'count')
                     ->default(0)
-                    ->formatStateUsing(fn ($state): string => (string) (int) $state)
-                    ->description(fn ($record): string => __('resources/link.fields.clicks_count_non_bots', [
-                        'count' => (int) $record->non_bot_clicks_sum,
-                    ]))
+                    ->formatStateUsing(fn (mixed $state): string => (string) (is_numeric($state) ? (int) $state : 0))
+                    ->description(function (Link $record): string {
+                        $nonBots = $record->getAttribute('non_bot_clicks_sum');
+
+                        return __('resources/link.fields.clicks_count_non_bots', [
+                            'count' => is_numeric($nonBots) ? (int) $nonBots : 0,
+                        ]);
+                    })
                     // A link without counters aggregates to NULL, and Postgres
                     // puts NULLs first on DESC — a zero-click link would top the
                     // "most clicked" sort. Treat NULL as zero explicitly.

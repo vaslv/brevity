@@ -7,6 +7,7 @@ use App\Services\Links\Conditions\DeviceConditionHandler;
 use App\Services\Links\Conditions\IpAddressConditionHandler;
 use Carbon\CarbonImmutable;
 use Closure;
+use DateTimeInterface;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
@@ -44,7 +45,7 @@ class ConditionForm
                                 ->seconds(true)
                                 ->required()
                                 ->dehydrateStateUsing(
-                                    fn ($state) => $state
+                                    fn (mixed $state): ?string => (is_string($state) && $state !== '') || $state instanceof DateTimeInterface
                                         ? CarbonImmutable::parse($state, FilamentTimezone::get())->format('Y-m-d\TH:i:sP')
                                         : null,
                                 ),
@@ -56,7 +57,7 @@ class ConditionForm
                                 ->seconds(true)
                                 ->required()
                                 ->dehydrateStateUsing(
-                                    fn ($state) => $state
+                                    fn (mixed $state): ?string => (is_string($state) && $state !== '') || $state instanceof DateTimeInterface
                                         ? CarbonImmutable::parse($state, FilamentTimezone::get())->format('Y-m-d\TH:i:sP')
                                         : null,
                                 ),

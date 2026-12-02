@@ -511,9 +511,6 @@ which zone the stored values are interpreted — look at how the earlier
 
 ### B. CI and quality tooling
 
-**B5. PHPStan level ratchet 5 → max.** One commit per level; fix at
-the source. The level is never lowered.
-
 **B6. Rector as a metric. [approval: new dev dependencies]**
 `rector/rector` + `driftingly/rector-laravel`, `rector.php` covering
 `app/` with the PHP sets and the Laravel code-quality and collection

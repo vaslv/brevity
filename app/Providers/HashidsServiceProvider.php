@@ -20,14 +20,10 @@ class HashidsServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        $this->app->singleton(Hashids::class, function ($app) {
-            $config = $app['config']['hashids'];
-
-            return new Hashids(
-                $config['salt'],
-                $config['length'],
-                $config['alphabet']
-            );
-        });
+        $this->app->singleton(Hashids::class, fn (): Hashids => new Hashids(
+            config()->string('hashids.salt'),
+            config()->integer('hashids.length'),
+            config()->string('hashids.alphabet'),
+        ));
     }
 }

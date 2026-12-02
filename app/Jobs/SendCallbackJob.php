@@ -98,6 +98,8 @@ class SendCallbackJob implements ShouldQueue
                 'allow_redirects' => false,
                 'force_ip_resolve' => 'v4',
             ])
+            // Larastan types the array cast with mixed keys; PHP array keys are int|string.
+            // @phpstan-ignore argument.type
             ->post($callbackUrl, $callback->data);
 
         $status = $response->status();

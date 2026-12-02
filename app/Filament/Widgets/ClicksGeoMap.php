@@ -51,14 +51,14 @@ class ClicksGeoMap extends Widget
             ]);
 
         return array_values($rows->map(fn (object $row): array => [
-            'lat' => (float) $row->latitude,
-            'lng' => (float) $row->longitude,
+            'lat' => is_numeric($row->latitude) ? (float) $row->latitude : 0.0,
+            'lng' => is_numeric($row->longitude) ? (float) $row->longitude : 0.0,
             'label' => $this->markerLabel(
-                (string) $row->country_code,
-                (string) $row->region,
-                (string) $row->city,
+                is_string($row->country_code) ? $row->country_code : '',
+                is_string($row->region) ? $row->region : '',
+                is_string($row->city) ? $row->city : '',
             ),
-            'count' => (int) $row->clicks_count,
+            'count' => is_numeric($row->clicks_count) ? (int) $row->clicks_count : 0,
         ])->all());
     }
 

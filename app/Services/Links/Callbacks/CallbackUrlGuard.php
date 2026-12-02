@@ -75,8 +75,10 @@ class CallbackUrlGuard
         $ips = [];
 
         foreach ($records as $record) {
-            if (! empty($record['ip'])) {
-                $ips[] = $record['ip'];
+            $ip = $record['ip'] ?? null;
+
+            if (is_string($ip) && $ip !== '') {
+                $ips[] = $ip;
             }
         }
 

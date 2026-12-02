@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Links\RelationManagers;
 
 use App\Models\Condition;
 use App\Models\Link;
+use App\Models\Rule;
 use App\Services\Links\TransitionMode;
 use Closure;
 use Filament\Actions\BulkActionGroup;
@@ -18,6 +19,7 @@ use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Validation\Rules\Unique;
 use LogicException;
@@ -116,7 +118,7 @@ class RulesRelationManager extends RelationManager
         return $table
             ->recordTitleAttribute('priority')
             // Eager-load conditions for the AND-set column below (no N+1).
-            ->modifyQueryUsing(fn ($query) => $query->with('conditions'))
+            ->modifyQueryUsing(fn (Builder $query) => $query->with('conditions'))
             ->defaultSort('priority')
             ->columns([
                 TextColumn::make('priority')
@@ -129,7 +131,7 @@ class RulesRelationManager extends RelationManager
                     ->limit(60),
                 TextColumn::make('conditions')
                     ->label(__('resources/link.rules.fields.conditions'))
-                    ->state(fn ($record): ?string => $record->conditions->isNotEmpty()
+                    ->state(fn (Rule $record): ?string => $record->conditions->isNotEmpty()
                         ? $record->conditions->map(fn (Condition $c) => $c->describe())->join(' & ')
                         : null)
                     ->placeholder('-'),

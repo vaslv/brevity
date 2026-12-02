@@ -7,6 +7,7 @@ use App\Models\IpAddress;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Support\Facades\Cache;
 
 #[Signature('ips:prune')]
@@ -51,7 +52,7 @@ class PruneClickIps extends Command
 
             do {
                 $affected = IpAddress::query()
-                    ->whereNotExists(fn ($query) => $query
+                    ->whereNotExists(fn (QueryBuilder $query) => $query
                         ->selectRaw('1')
                         ->from('clicks')
                         ->whereColumn('clicks.ip_address_id', 'ip_addresses.id'))

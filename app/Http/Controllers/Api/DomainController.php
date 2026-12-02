@@ -19,11 +19,12 @@ class DomainController extends Controller
      */
     public function index(Request $request): AnonymousResourceCollection
     {
-        $validated = $request->validate([
+        $request->validate([
             'group' => ['nullable', 'string', 'exists:domain_groups,code'],
         ]);
 
-        $groupCode = $validated['group'] ?? null;
+        $groupCode = $request->input('group');
+        $groupCode = is_string($groupCode) ? $groupCode : null;
 
         $domains = Domain::query()
             ->when($groupCode !== null, fn (Builder $query) => $query->whereHas(

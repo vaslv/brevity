@@ -25,7 +25,7 @@ abstract class AbstractConditionHandler implements ConditionHandler
 
     /**
      * @param  array<string, mixed>  $data
-     * @return array<string, mixed>
+     * @return array<mixed>
      */
     public static function validate(array $data): array
     {

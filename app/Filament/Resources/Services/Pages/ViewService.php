@@ -48,7 +48,7 @@ class ViewService extends ViewRecord
                     $service = $this->getRecord();
 
                     $days = $data['expires_in_days'] ?? null;
-                    $expiresAt = filled($days) ? now()->addDays((int) $days) : null;
+                    $expiresAt = is_numeric($days) ? now()->addDays((int) $days) : null;
 
                     // Least-privilege: exactly the abilities the /api/v1
                     // surface needs — create, read own links, update own links.

@@ -5,7 +5,7 @@ parameters:
     paths:
         - app/
 
-    level: 9
+    level: max
 
     # Property types come from the migrations and casts, not from hand-written @property.
     parseModelCastsMethod: true

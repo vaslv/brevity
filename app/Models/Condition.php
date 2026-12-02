@@ -27,35 +27,43 @@ class Condition extends Model
 
     public function describe(): string
     {
+        $before = $this->dataString('before');
+        $after = $this->dataString('after');
+        $device = $this->dataString('device');
+        $country = $this->dataString('country');
+        $language = $this->dataString('language') ?? '—';
+
         return match ($this->type) {
             'time_before' => __('resources/condition.describe.time_before', [
-                'datetime' => isset($this->data['before'])
-                    ? Carbon::parse($this->data['before'])->isoFormat('D MMM YYYY, HH:mm')
-                    : '—',
+                'datetime' => $before !== null ? Carbon::parse($before)->isoFormat('D MMM YYYY, HH:mm') : '—',
             ]),
             'after_date' => __('resources/condition.describe.after_date', [
-                'datetime' => isset($this->data['after'])
-                    ? Carbon::parse($this->data['after'])->isoFormat('D MMM YYYY, HH:mm')
-                    : '—',
+                'datetime' => $after !== null ? Carbon::parse($after)->isoFormat('D MMM YYYY, HH:mm') : '—',
             ]),
             'query_param' => __('resources/condition.describe.query_param', [
-                'key' => $this->data['key'] ?? '—',
-                'value' => $this->data['value'] ?? '—',
+                'key' => $this->dataString('key') ?? '—',
+                'value' => $this->dataString('value') ?? '—',
             ]),
             'ip_address' => __('resources/condition.describe.ip_address', [
-                'ip' => $this->data['ip'] ?? '—',
+                'ip' => $this->dataString('ip') ?? '—',
             ]),
             'device' => __('resources/condition.describe.device', [
-                'device' => isset($this->data['device'])
-                    ? __('resources/condition.device_types.'.$this->data['device'])
-                    : '—',
+                'device' => $device !== null ? __('resources/condition.device_types.'.$device) : '—',
             ]),
             'language' => __('resources/condition.describe.language', [
-                'language' => isset($this->data['country']) && $this->data['country'] !== ''
-                    ? ($this->data['language'] ?? '—').'-'.$this->data['country']
-                    : ($this->data['language'] ?? '—'),
+                'language' => $country !== null ? $language.'-'.$country : $language,
             ]),
             default => __('resources/condition.types.'.$this->type),
         };
+    }
+
+    /**
+     * A string field of the condition data; an absent, empty or non-string value is null.
+     */
+    private function dataString(string $key): ?string
+    {
+        $value = $this->data[$key] ?? null;
+
+        return is_string($value) && $value !== '' ? $value : null;
     }
 }

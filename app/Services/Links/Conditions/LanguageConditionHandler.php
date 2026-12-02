@@ -30,7 +30,7 @@ final class LanguageConditionHandler extends AbstractConditionHandler
             return false;
         }
 
-        $target = strtolower($country !== null && $country !== '' ? "{$language}-{$country}" : $language);
+        $target = strtolower(is_string($country) && $country !== '' ? "{$language}-{$country}" : $language);
 
         foreach (AcceptHeader::fromString($header)->all() as $item) {
             $value = strtolower($item->getValue());

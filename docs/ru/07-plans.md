@@ -480,9 +480,6 @@ env; закрепить `SENTRY_LARAVEL_DSN=""` в `phpunit.xml`. Провери
 
 ### B. CI и инструменты качества
 
-**B5. Храповик уровня PHPStan 5 → max.** Один коммит на уровень;
-чинить у источника. Уровень никогда не понижается.
-
 **B6. Rector как метрика. [согласование: новые dev-зависимости]**
 `rector/rector` + `driftingly/rector-laravel`, `rector.php` для `app/`
 с PHP-сетами и Laravel-сетами code quality и collection. Сначала

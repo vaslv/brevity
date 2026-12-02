@@ -15,7 +15,7 @@ final class DomainName
         $ascii = self::toAscii($value);
         $unicode = idn_to_utf8($ascii, IDNA_NONTRANSITIONAL_TO_UNICODE, INTL_IDNA_VARIANT_UTS46, $info);
 
-        return $unicode !== false && $info['errors'] === 0 ? $unicode : $ascii;
+        return $unicode !== false && is_array($info) && ($info['errors'] ?? null) === 0 ? $unicode : $ascii;
     }
 
     public static function tryToAscii(string $value): ?string
@@ -33,7 +33,7 @@ final class DomainName
             $info,
         );
 
-        if ($ascii === false || $info['errors'] !== 0) {
+        if ($ascii === false || ! is_array($info) || ($info['errors'] ?? null) !== 0) {
             return null;
         }
 

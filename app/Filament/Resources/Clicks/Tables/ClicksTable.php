@@ -105,11 +105,13 @@ class ClicksTable
                         ->orderBy('country_code')
                         ->pluck('country_code', 'country_code'))
                     ->searchable()
-                    ->query(fn (Builder $query, array $data): Builder => $query
-                        ->when($data['value'] ?? null, fn (Builder $q, string $country) => $q->whereHas(
-                            'geoLocation',
-                            fn (Builder $geo) => $geo->where('country_code', $country),
-                        ))),
+                    ->query(function (Builder $query, array $data): Builder {
+                        $country = $data['value'] ?? null;
+
+                        return is_string($country) && $country !== ''
+                            ? $query->whereHas('geoLocation', fn (Builder $geo) => $geo->where('country_code', $country))
+                            : $query;
+                    }),
                 Filter::make('created_at')
                     ->schema([
                         DatePicker::make('created_from')
@@ -117,9 +119,20 @@ class ClicksTable
                         DatePicker::make('created_until')
                             ->label(__('resources/click.filters.created_until')),
                     ])
-                    ->query(fn (Builder $query, array $data): Builder => $query
-                        ->when($data['created_from'] ?? null, fn (Builder $q, $date) => $q->whereDate('created_at', '>=', $date))
-                        ->when($data['created_until'] ?? null, fn (Builder $q, $date) => $q->whereDate('created_at', '<=', $date))),
+                    ->query(function (Builder $query, array $data): Builder {
+                        $from = $data['created_from'] ?? null;
+                        $until = $data['created_until'] ?? null;
+
+                        if (is_string($from) && $from !== '') {
+                            $query->whereDate('created_at', '>=', $from);
+                        }
+
+                        if (is_string($until) && $until !== '') {
+                            $query->whereDate('created_at', '<=', $until);
+                        }
+
+                        return $query;
+                    }),
             ])
             ->recordActions([
                 ViewAction::make(),

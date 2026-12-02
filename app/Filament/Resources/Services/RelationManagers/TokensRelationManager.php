@@ -27,7 +27,7 @@ class TokensRelationManager extends RelationManager
                     ->sortable(),
                 TextColumn::make('abilities')
                     ->label(__('resources/service.tokens.fields.abilities'))
-                    ->formatStateUsing(fn ($state) => is_array($state) ? implode(', ', array_filter($state, is_string(...))) : (string) $state)
+                    ->formatStateUsing(fn (mixed $state): string => is_array($state) ? implode(', ', array_filter($state, is_string(...))) : (is_string($state) ? $state : ''))
                     ->toggleable(isToggledHiddenByDefault: true),
                 TextColumn::make('last_used_at')
                     ->label(__('resources/service.tokens.fields.last_used_at'))
