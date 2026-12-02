@@ -76,13 +76,12 @@ class CallbacksTable
     {
         $needle = Str::lower($search);
 
-        return collect(CallbackStatus::cases())
+        return array_values(collect(CallbackStatus::cases())
             ->filter(fn (CallbackStatus $status): bool => str_contains(
                 Str::lower(__('resources/callback.statuses.'.$status->value)),
                 $needle,
             ))
             ->map(fn (CallbackStatus $status): string => $status->value)
-            ->values()
-            ->all();
+            ->all());
     }
 }

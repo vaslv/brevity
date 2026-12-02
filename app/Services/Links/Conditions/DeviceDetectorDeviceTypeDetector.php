@@ -39,7 +39,7 @@ class DeviceDetectorDeviceTypeDetector implements DeviceTypeDetector
     ];
 
     /**
-     * @var array<int, string>
+     * @var list<string>
      */
     private array $memoTypes = [];
 

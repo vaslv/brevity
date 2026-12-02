@@ -10,6 +10,26 @@ use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
+/**
+ * @phpstan-type LinkData array{
+ *     service_id: int,
+ *     title?: ?string,
+ *     forward_query?: ?bool,
+ *     callback_data?: ?array<string, mixed>,
+ *     valid_since?: ?string,
+ *     valid_until?: ?string,
+ *     max_clicks?: ?int,
+ *     domain?: ?string,
+ *     domain_strategy?: ?string,
+ *     domain_group?: ?string,
+ *     rules: array<int, array{
+ *         url: string,
+ *         conditions?: array<int, array{type: string, data?: array<string, mixed>}>,
+ *         variants?: array<int, array{url: string, weight: int, label?: ?string}>,
+ *         transition_mode?: ?string,
+ *     }>,
+ * }
+ */
 class LinkCreator
 {
     public function __construct(
@@ -18,24 +38,7 @@ class LinkCreator
     ) {}
 
     /**
-     * @param  array{
-     *     service_id: int,
-     *     title?: ?string,
-     *     forward_query?: ?bool,
-     *     callback_data?: ?array<string, mixed>,
-     *     valid_since?: ?string,
-     *     valid_until?: ?string,
-     *     max_clicks?: ?int,
-     *     domain?: ?string,
-     *     domain_strategy?: ?string,
-     *     domain_group?: ?string,
-     *     rules: array<int, array{
-     *         url: string,
-     *         conditions?: array<int, array{type: string, data?: array<string, mixed>}>,
-     *         variants?: array<int, array{url: string, weight: int, label?: ?string}>,
-     *         transition_mode?: ?string,
-     *     }>,
-     *  }  $data
+     * @param  LinkData  $data
      */
     public function create(array $data): Link
     {

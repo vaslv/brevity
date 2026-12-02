@@ -7,6 +7,7 @@ use App\Rules\ValidDomain;
 use App\Services\Links\Conditions\ConditionRegistry;
 use App\Services\Links\Domains\DomainName;
 use App\Services\Links\Domains\DomainSelectionStrategy;
+use App\Services\Links\LinkCreator;
 use App\Services\Links\TransitionMode;
 use App\Services\Links\UrlNormalizer;
 use Illuminate\Contracts\Validation\ValidationRule;
@@ -14,6 +15,9 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use League\Uri\Exceptions\SyntaxError;
 
+/**
+ * @phpstan-import-type LinkData from LinkCreator
+ */
 class StoreLinkRequest extends FormRequest
 {
     /**
@@ -22,6 +26,33 @@ class StoreLinkRequest extends FormRequest
     public function authorize(): bool
     {
         return $this->user() instanceof Service;
+    }
+
+    /**
+     * The validated fields in the shape LinkCreator takes, owned by the
+     * authenticated service.
+     *
+     * @return LinkData
+     */
+    public function linkData(): array
+    {
+        // rules() guarantees this shape; PHPStan cannot see through the validator.
+        // @phpstan-ignore return.type
+        return [
+            ...$this->safe()->only([
+                'title',
+                'forward_query',
+                'callback_data',
+                'valid_since',
+                'valid_until',
+                'max_clicks',
+                'domain',
+                'domain_strategy',
+                'domain_group',
+                'rules',
+            ]),
+            'service_id' => $this->user()->id,
+        ];
     }
 
     /**

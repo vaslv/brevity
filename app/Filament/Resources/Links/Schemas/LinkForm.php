@@ -62,7 +62,7 @@ class LinkForm
                     ->rows(8)
                     ->rules(['nullable', 'json'])
                     ->formatStateUsing(fn ($state): ?string => filled($state)
-                        ? json_encode($state, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)
+                        ? json_encode($state, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)
                         : null)
                     ->dehydrateStateUsing(fn (?string $state) => filled($state) ? json_decode($state, true) : null)
                     ->nullable()

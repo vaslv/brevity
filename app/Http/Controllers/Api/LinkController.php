@@ -39,22 +39,7 @@ class LinkController extends Controller
      */
     public function store(StoreLinkRequest $request, LinkCreator $linkCreator): JsonResponse
     {
-        $validated = $request->safe()->only([
-            'title',
-            'forward_query',
-            'callback_data',
-            'valid_since',
-            'valid_until',
-            'max_clicks',
-            'domain',
-            'domain_strategy',
-            'domain_group',
-            'rules',
-        ]);
-
-        $validated['service_id'] = $request->user()->id;
-
-        $link = $linkCreator->create($validated);
+        $link = $linkCreator->create($request->linkData());
 
         return LinkResource::make($link)
             ->response()

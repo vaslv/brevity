@@ -49,10 +49,9 @@ class EnsureShortLinkHost
         $technicalHost = config('app.technical_host');
         $technicalHost = $technicalHost !== null ? HttpHost::normalize((string) $technicalHost) : null;
 
-        return Collection::make(config()->array('app.hosts'))
+        return array_values(Collection::make(config()->array('app.hosts'))
             ->map(fn (string $host): string => HttpHost::normalize($host))
             ->reject(fn (string $host): bool => $host === $technicalHost)
-            ->values()
-            ->all();
+            ->all());
     }
 }

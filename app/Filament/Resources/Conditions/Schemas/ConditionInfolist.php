@@ -16,7 +16,7 @@ class ConditionInfolist
                     ->formatStateUsing(fn (string $state): string => __('resources/condition.types.'.$state)),
                 TextEntry::make('data')
                     ->label(__('resources/condition.fields.data'))
-                    ->formatStateUsing(fn ($state): string => json_encode($state, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE))
+                    ->formatStateUsing(fn ($state): string => json_encode($state, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR))
                     ->columnSpanFull(),
                 TextEntry::make('created_at')
                     ->label(__('resources/condition.fields.created_at'))

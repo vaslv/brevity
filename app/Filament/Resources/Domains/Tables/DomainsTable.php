@@ -58,7 +58,7 @@ class DomainsTable
                         ->deselectRecordsAfterCompletion()
                         ->successNotificationTitle(__('resources/domain.actions.attach_to_group.notification'))
                         ->action(function (array $data, Collection $records, BulkAction $action): void {
-                            $group = DomainGroup::query()->findOrFail($data['group_id']);
+                            $group = DomainGroup::query()->whereKey($data['group_id'])->firstOrFail();
                             $group->domains()->syncWithoutDetaching($records->modelKeys());
 
                             $action->success();

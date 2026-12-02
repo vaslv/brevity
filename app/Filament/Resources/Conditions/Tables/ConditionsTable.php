@@ -28,7 +28,7 @@ class ConditionsTable
                     ->sortable(),
                 TextColumn::make('data')
                     ->label(__('resources/condition.fields.data'))
-                    ->formatStateUsing(fn ($state): string => json_encode($state, JSON_UNESCAPED_UNICODE))
+                    ->formatStateUsing(fn ($state): string => json_encode($state, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR))
                     ->limit(80)
                     ->wrap(),
                 TextColumn::make('created_at')
@@ -60,12 +60,9 @@ class ConditionsTable
     {
         $needle = Str::lower($search);
 
-        return collect(app(ConditionRegistry::class)->types())
-            ->filter(fn (string $type): bool => str_contains(
-                Str::lower(__('resources/condition.types.'.$type)),
-                $needle,
-            ))
-            ->values()
-            ->all();
+        return array_values(array_filter(
+            app(ConditionRegistry::class)->types(),
+            fn (string $type): bool => str_contains(Str::lower(__('resources/condition.types.'.$type)), $needle),
+        ));
     }
 }

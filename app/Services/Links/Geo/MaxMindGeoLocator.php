@@ -82,7 +82,7 @@ class MaxMindGeoLocator implements GeoLocator
 
         // A file that is present but failed to open is corrupt/unreadable:
         // negative-cache the failure so we do not report() on every click.
-        if ($this->openFailedAt !== null && now()->timestamp - $this->openFailedAt < self::REOPEN_BACKOFF_SECONDS) {
+        if ($this->openFailedAt !== null && now()->getTimestamp() - $this->openFailedAt < self::REOPEN_BACKOFF_SECONDS) {
             return null;
         }
 
@@ -90,7 +90,7 @@ class MaxMindGeoLocator implements GeoLocator
             return $this->reader = new Reader($path);
         } catch (\Throwable $e) {
             report($e);
-            $this->openFailedAt = now()->timestamp;
+            $this->openFailedAt = now()->getTimestamp();
 
             return null;
         }

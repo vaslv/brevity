@@ -16,7 +16,8 @@ class PruneLinkClicks extends Command
 {
     public function handle(): int
     {
-        $code = (string) $this->option('link');
+        $code = $this->option('link');
+        $code = is_string($code) ? $code : '';
 
         if ($code === '') {
             $this->warn('Pass --link=<code>; nothing to do.');

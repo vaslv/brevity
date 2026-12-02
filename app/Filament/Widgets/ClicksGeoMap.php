@@ -50,7 +50,7 @@ class ClicksGeoMap extends Widget
                 DB::raw('count(*) as clicks_count'),
             ]);
 
-        return $rows->map(fn (object $row): array => [
+        return array_values($rows->map(fn (object $row): array => [
             'lat' => (float) $row->latitude,
             'lng' => (float) $row->longitude,
             'label' => $this->markerLabel(
@@ -59,7 +59,7 @@ class ClicksGeoMap extends Widget
                 (string) $row->city,
             ),
             'count' => (int) $row->clicks_count,
-        ])->all();
+        ])->all());
     }
 
     /**

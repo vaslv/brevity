@@ -20,11 +20,9 @@ final class HttpHost
         if (str_starts_with($host, '[') && str_ends_with($host, ']')) {
             $address = substr($host, 1, -1);
 
-            if (filter_var($address, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6) === false) {
-                return null;
-            }
+            $packed = filter_var($address, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6) === false ? false : inet_pton($address);
 
-            return '['.inet_ntop(inet_pton($address)).']';
+            return $packed === false ? null : '['.inet_ntop($packed).']';
         }
 
         return DomainName::tryToAscii($host);
