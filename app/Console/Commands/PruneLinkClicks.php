@@ -39,7 +39,7 @@ class PruneLinkClicks extends Command
         // with millions of clicks would hold row locks and bloat WAL for the
         // duration — acceptable for a manual GDPR/cleanup one-off.
         $deleted = DB::transaction(function () use ($link): int {
-            $deleted = Click::query()->where('link_id', $link->id)->delete();
+            $deleted = Click::query()->where('link_id', $link->id)->toBase()->delete();
             LinkClickCounter::query()->where('link_id', $link->id)->delete();
 
             return $deleted;

@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Http;
 use PharData;
 use RecursiveIteratorIterator;
 use RuntimeException;
+use SplFileInfo;
 
 /**
  * Downloads and atomically installs the MaxMind GeoLite2-City database
@@ -60,7 +61,7 @@ class GeoDatabaseDownloader
 
     public function isConfigured(): bool
     {
-        return (string) config('geo.license_key') !== '';
+        return config()->string('geo.license_key') !== '';
     }
 
     /**
@@ -69,7 +70,7 @@ class GeoDatabaseDownloader
     private function findDatabaseEntry(string $tarPath): ?string
     {
         foreach (new RecursiveIteratorIterator(new PharData($tarPath)) as $file) {
-            if (strtolower($file->getExtension()) === 'mmdb') {
+            if ($file instanceof SplFileInfo && strtolower($file->getExtension()) === 'mmdb') {
                 return $file->getPathname();
             }
         }
@@ -79,7 +80,7 @@ class GeoDatabaseDownloader
 
     private function redactLicenseKey(string $message): string
     {
-        $key = (string) config('geo.license_key');
+        $key = config()->string('geo.license_key');
 
         return $key === '' ? $message : str_replace($key, '********', $message);
     }
@@ -95,7 +96,7 @@ class GeoDatabaseDownloader
         // dedicated supervisor-geo worker, which recycles right after.
         ini_set('memory_limit', '512M');
 
-        $targetPath = (string) config('geo.database_path');
+        $targetPath = config()->string('geo.database_path');
         $dir = dirname($targetPath);
         File::ensureDirectoryExists($dir);
 
@@ -111,9 +112,9 @@ class GeoDatabaseDownloader
             // buffering the whole body in the worker's memory (which, on top of
             // Guzzle's own buffer, risked an OOM that would leave the download
             // lock wedged).
-            $response = Http::timeout(self::DOWNLOAD_TIMEOUT_SECONDS)->sink($tarPath)->get((string) config('geo.download_url'), [
-                'edition_id' => (string) config('geo.edition'),
-                'license_key' => (string) config('geo.license_key'),
+            $response = Http::timeout(self::DOWNLOAD_TIMEOUT_SECONDS)->sink($tarPath)->get(config()->string('geo.download_url'), [
+                'edition_id' => config()->string('geo.edition'),
+                'license_key' => config()->string('geo.license_key'),
                 'suffix' => 'tar.gz',
             ]);
 

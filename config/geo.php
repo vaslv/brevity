@@ -9,14 +9,14 @@ return [
      * a missing database never breaks click recording. `?:` guards the empty
      * env value so a blank GEOIP_DATABASE_PATH falls back to the default.
      */
-    'database_path' => env('GEOIP_DATABASE_PATH') ?: storage_path('app/geoip/GeoLite2-City.mmdb'),
+    'database_path' => (string) (env('GEOIP_DATABASE_PATH') ?: storage_path('app/geoip/GeoLite2-City.mmdb')),
 
     /*
      * MaxMind license key for downloading and updating the database. Empty
      * disables both geo:download-db and the auto-update; lookups still work
      * against a database placed on disk manually.
      */
-    'license_key' => env('GEOIP_LICENSE_KEY', ''),
+    'license_key' => (string) env('GEOIP_LICENSE_KEY', ''),
 
     /*
      * The GeoLite2 edition to download. Also the basename of the .mmdb inside

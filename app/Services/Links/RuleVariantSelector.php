@@ -29,7 +29,7 @@ readonly class RuleVariantSelector
             return ['url_id' => $rule->url_id, 'url_value' => $this->urlValue($rule), 'variant' => null];
         }
 
-        $totalWeight = (int) $variants->sum('weight');
+        $totalWeight = $variants->reduce(fn (int $sum, RuleVariant $variant): int => $sum + $variant->weight, 0);
 
         // Fail closed on a non-positive total (only reachable via the admin panel
         // or raw SQL past the API's weight >= 1 rule and the DB CHECK): fall back

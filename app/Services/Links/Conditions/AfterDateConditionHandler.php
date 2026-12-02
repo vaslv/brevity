@@ -34,7 +34,7 @@ final class AfterDateConditionHandler extends AbstractConditionHandler
     }
 
     /**
-     * @return array<string, mixed>
+     * @return array<string, array<mixed>|string>
      */
     public static function rules(): array
     {

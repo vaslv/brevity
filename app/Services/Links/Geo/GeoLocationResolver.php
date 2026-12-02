@@ -34,7 +34,7 @@ class GeoLocationResolver
         // only on create — an existing tuple keeps what it has, and rows
         // predating coordinates are filled by geo:backfill-coordinates.
         try {
-            return GeoLocation::query()->where($attributes)->value('id')
+            return GeoLocation::query()->where($attributes)->first(['id'])->id
                 ?? GeoLocation::query()->createOrFirst($attributes, [
                     'latitude' => $geo->latitude,
                     'longitude' => $geo->longitude,

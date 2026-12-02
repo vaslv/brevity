@@ -56,7 +56,7 @@ class Link extends Model
 
     public function getUrlAttribute(): string
     {
-        $base = $this->domain->url ?? config('app.url');
+        $base = $this->domain->url ?? config()->string('app.url');
 
         return Uri::new($base)
             ->withPath('/'.$this->code)

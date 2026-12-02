@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Services\Links\LinkUpdater;
 use Illuminate\Contracts\Validation\ValidationRule;
 
 /**
@@ -9,9 +10,24 @@ use Illuminate\Contracts\Validation\ValidationRule;
  * (`sometimes`), so validated() contains exactly the keys the client sent —
  * the sentinel LinkUpdater needs to distinguish "absent" from "null".
  * Immutable fields (domain, strategy, group) are not accepted at all.
+ *
+ * @phpstan-import-type LinkPatch from LinkUpdater
  */
 class UpdateLinkRequest extends StoreLinkRequest
 {
+    /**
+     * The validated fields in the shape LinkUpdater takes: only the keys the
+     * client sent.
+     *
+     * @return LinkPatch
+     */
+    public function linkPatch(): array
+    {
+        // rules() guarantees this shape; PHPStan cannot see through the validator.
+        // @phpstan-ignore return.type
+        return $this->validated();
+    }
+
     /**
      * @return array<string, ValidationRule|array<mixed>|string>
      */

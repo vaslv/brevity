@@ -26,7 +26,7 @@ class PruneClickIps extends Command
         }
 
         try {
-            $cutoff = now()->subDays((int) config('tracking.ip_retention_days'));
+            $cutoff = now()->subDays(config()->integer('tracking.ip_retention_days'));
             $detached = 0;
 
             // Batched UPDATEs: one huge UPDATE over a years-old clicks table
@@ -56,6 +56,7 @@ class PruneClickIps extends Command
                         ->from('clicks')
                         ->whereColumn('clicks.ip_address_id', 'ip_addresses.id'))
                     ->limit(self::BATCH)
+                    ->toBase()
                     ->delete();
 
                 $deleted += $affected;

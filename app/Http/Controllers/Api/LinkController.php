@@ -63,7 +63,7 @@ class LinkController extends Controller
 
         // validated() of a `sometimes` request carries only the keys the
         // client sent — exactly the sentinel semantics LinkUpdater expects.
-        return LinkResource::make($linkUpdater->update($link, $request->validated()));
+        return LinkResource::make($linkUpdater->update($link, $request->linkPatch()));
     }
 
     /**

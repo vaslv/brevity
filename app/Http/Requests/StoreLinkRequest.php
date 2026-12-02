@@ -142,8 +142,9 @@ class StoreLinkRequest extends FormRequest
 
         foreach ($rules as $index => $rule) {
             if (is_array($rule) && ! array_key_exists('conditions', $rule) && isset($rule['condition'])) {
-                $rules[$index]['conditions'] = [$rule['condition']];
-                unset($rules[$index]['condition']);
+                $rule['conditions'] = [$rule['condition']];
+                unset($rule['condition']);
+                $rules[$index] = $rule;
             }
         }
 

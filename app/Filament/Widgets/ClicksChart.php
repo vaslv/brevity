@@ -51,7 +51,8 @@ class ClicksChart extends ChartWidget
             $date = $start->copy()->addDays($i);
             $key = $date->toDateString();
             $labels[] = $date->format('d.m');
-            $values[] = (int) ($rows[$key] ?? 0);
+            $total = $rows[$key] ?? 0;
+            $values[] = is_numeric($total) ? (int) $total : 0;
         }
 
         return [

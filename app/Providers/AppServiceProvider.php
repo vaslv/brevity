@@ -29,11 +29,13 @@ class AppServiceProvider extends ServiceProvider
 
             // Fail fast on a misconfigured queue: Horizon only drains the redis
             // queue, so any other connection silently loses clicks and callbacks.
-            if (config('queue.default') !== 'redis') {
-                throw new \RuntimeException(
-                    'In production QUEUE_CONNECTION must be "redis"; Horizon does not process the "'
-                    .config('queue.default').'" queue.'
-                );
+            $queueConnection = config('queue.default');
+
+            if ($queueConnection !== 'redis') {
+                throw new \RuntimeException(sprintf(
+                    'In production QUEUE_CONNECTION must be "redis"; Horizon does not process the "%s" queue.',
+                    is_string($queueConnection) ? $queueConnection : get_debug_type($queueConnection),
+                ));
             }
         }
 

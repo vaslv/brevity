@@ -16,9 +16,9 @@ class SyncDomainsFromEnv extends Command
     public function handle(): int
     {
         $technicalHost = config('app.technical_host');
-        $technicalHost = $technicalHost !== null ? HttpHost::normalize((string) $technicalHost) : null;
+        $technicalHost = is_string($technicalHost) ? HttpHost::normalize($technicalHost) : null;
 
-        $shortLinkHosts = collect(config()->array('app.hosts'))
+        $shortLinkHosts = collect(array_filter(config()->array('app.hosts'), is_string(...)))
             ->map(fn (string $host): string => HttpHost::normalize($host))
             ->reject(fn (string $host): bool => $host === $technicalHost)
             ->map(fn (string $host): string => DomainName::toAscii($host))

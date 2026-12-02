@@ -8,7 +8,7 @@ use Illuminate\Support\Str;
 abstract class AbstractConditionHandler implements ConditionHandler
 {
     /**
-     * @return array<string, mixed>
+     * @return array<string, array<mixed>|string>
      */
     public static function rules(): array
     {

@@ -74,18 +74,18 @@ class GeoDatabaseUpdater
 
     private function inBackoff(): bool
     {
-        if ((int) Cache::get(self::FAILURES_KEY, 0) < self::FAILURE_THRESHOLD) {
+        if (Cache::integer(self::FAILURES_KEY, 0) < self::FAILURE_THRESHOLD) {
             return false;
         }
 
-        $backoffSeconds = (int) config('geo.download_backoff_minutes') * 60;
+        $backoffSeconds = config()->integer('geo.download_backoff_minutes') * 60;
 
-        return (int) Cache::get(self::LAST_FAILURE_KEY, 0) + $backoffSeconds > now()->timestamp;
+        return Cache::integer(self::LAST_FAILURE_KEY, 0) + $backoffSeconds > now()->getTimestamp();
     }
 
     private function isStale(): bool
     {
-        $path = (string) config('geo.database_path');
+        $path = config()->string('geo.database_path');
 
         // clearstatcache: under long-running Octane the stat cache can outlive a
         // just-installed database. @filemtime with a === false guard treats a
@@ -99,7 +99,7 @@ class GeoDatabaseUpdater
             return true;
         }
 
-        return $modifiedAt < now()->subDays((int) config('geo.max_age_days'))->timestamp;
+        return $modifiedAt < now()->subDays(config()->integer('geo.max_age_days'))->getTimestamp();
     }
 
     private function recordOutcome(GeoDownloadResult $result): void
@@ -114,9 +114,9 @@ class GeoDatabaseUpdater
         // A Skipped (lock held) or NotConfigured outcome is not a download
         // failure — leave the backoff counters untouched.
         if ($result->status === GeoDownloadStatus::Failed) {
-            $failures = (int) Cache::get(self::FAILURES_KEY, 0) + 1;
+            $failures = Cache::integer(self::FAILURES_KEY, 0) + 1;
             Cache::put(self::FAILURES_KEY, $failures, now()->addDays(self::FAILURE_STATE_TTL_DAYS));
-            Cache::put(self::LAST_FAILURE_KEY, now()->timestamp, now()->addDays(self::FAILURE_STATE_TTL_DAYS));
+            Cache::put(self::LAST_FAILURE_KEY, now()->getTimestamp(), now()->addDays(self::FAILURE_STATE_TTL_DAYS));
         }
     }
 }

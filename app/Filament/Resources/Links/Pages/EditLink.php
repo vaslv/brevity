@@ -31,7 +31,7 @@ class EditLink extends EditRecord
                     $description = __('resources/link.delete.modal_description', ['code' => $record->code]);
                     $clicks = (int) $record->clickCounters()->sum('count');
 
-                    if ($clicks >= (int) config('link.delete_confirm_threshold')) {
+                    if ($clicks >= config()->integer('link.delete_confirm_threshold')) {
                         $description .= ' '.__('resources/link.delete.threshold_warning', ['count' => $clicks]);
                     }
 

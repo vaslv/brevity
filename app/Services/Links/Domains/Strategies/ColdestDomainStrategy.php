@@ -34,6 +34,6 @@ final class ColdestDomainStrategy implements DomainSelectionStrategyHandler
 
     private function periodDays(): int
     {
-        return max(1, (int) config('domains.coldest_period_days', 30));
+        return max(1, config()->integer('domains.coldest_period_days', 30));
     }
 }

@@ -44,7 +44,7 @@ class DictionaryValueResolver
             useReadPdo: false,
         );
 
-        if ($id !== null) {
+        if (is_numeric($id)) {
             return (int) $id;
         }
 
@@ -68,6 +68,6 @@ class DictionaryValueResolver
             ->where('value', $value)
             ->value('id');
 
-        return $id === null ? null : (int) $id;
+        return is_numeric($id) ? (int) $id : null;
     }
 }

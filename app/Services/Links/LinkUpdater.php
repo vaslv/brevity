@@ -13,6 +13,18 @@ use Illuminate\Validation\ValidationException;
  * must therefore contain only the keys the client actually sent (a
  * FormRequest's validated() with `sometimes` rules provides exactly that).
  * Immutable by design: code, domain, service.
+ *
+ * @phpstan-import-type LinkData from LinkCreator
+ *
+ * @phpstan-type LinkPatch array{
+ *     title?: ?string,
+ *     forward_query?: ?bool,
+ *     callback_data?: ?array<string, mixed>,
+ *     valid_since?: ?string,
+ *     valid_until?: ?string,
+ *     max_clicks?: ?int,
+ *     rules?: LinkData['rules'],
+ * }
  */
 readonly class LinkUpdater
 {
@@ -21,7 +33,7 @@ readonly class LinkUpdater
     ) {}
 
     /**
-     * @param  array<string, mixed>  $input
+     * @param  LinkPatch  $input
      */
     public function update(Link $link, array $input): Link
     {
@@ -51,13 +63,16 @@ readonly class LinkUpdater
                 $attributes['forward_query'] = $input['forward_query'] ?? false;
             }
 
+            $window = [];
+
             foreach (['valid_since', 'valid_until'] as $field) {
                 if (array_key_exists($field, $input)) {
-                    $attributes[$field] = $this->parseInstant($input[$field]);
+                    $window[$field] = $this->parseInstant($input[$field]);
                 }
             }
 
-            $this->assertWindowIsConsistent($link, $attributes);
+            $this->assertWindowIsConsistent($link, $window);
+            $attributes = [...$attributes, ...$window];
 
             if ($attributes !== []) {
                 $link->update($attributes);
@@ -76,12 +91,12 @@ readonly class LinkUpdater
      * payload; the merged state (new values over stored ones) must stay
      * consistent too — e.g. patching valid_until below the stored valid_since.
      *
-     * @param  array<string, mixed>  $attributes
+     * @param  array{valid_since?: ?CarbonImmutable, valid_until?: ?CarbonImmutable}  $window
      */
-    private function assertWindowIsConsistent(Link $link, array $attributes): void
+    private function assertWindowIsConsistent(Link $link, array $window): void
     {
-        $since = array_key_exists('valid_since', $attributes) ? $attributes['valid_since'] : $link->valid_since;
-        $until = array_key_exists('valid_until', $attributes) ? $attributes['valid_until'] : $link->valid_until;
+        $since = array_key_exists('valid_since', $window) ? $window['valid_since'] : $link->valid_since;
+        $until = array_key_exists('valid_until', $window) ? $window['valid_until'] : $link->valid_until;
 
         if ($since !== null && $until !== null && $since->greaterThan($until)) {
             throw ValidationException::withMessages([
@@ -98,6 +113,6 @@ readonly class LinkUpdater
      */
     private function parseInstant(?string $value): ?CarbonImmutable
     {
-        return $value === null ? null : CarbonImmutable::parse($value)->setTimezone(config('app.timezone'));
+        return $value === null ? null : CarbonImmutable::parse($value)->setTimezone(config()->string('app.timezone'));
     }
 }

@@ -18,7 +18,7 @@ readonly class IgnoredSourceMatcher
         }
 
         $sources = array_values(array_filter(
-            array_map('trim', explode(',', (string) config('tracking.ignored_sources'))),
+            array_map('trim', explode(',', config()->string('tracking.ignored_sources'))),
             fn (string $source): bool => $source !== '' && $this->isValidSource($source),
         ));
 

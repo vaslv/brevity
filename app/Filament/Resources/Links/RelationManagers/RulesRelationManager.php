@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Links\RelationManagers;
 
 use App\Models\Condition;
+use App\Models\Link;
 use App\Services\Links\TransitionMode;
 use Closure;
 use Filament\Actions\BulkActionGroup;
@@ -19,6 +20,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Validation\Rules\Unique;
+use LogicException;
 
 class RulesRelationManager extends RelationManager
 {
@@ -95,8 +97,11 @@ class RulesRelationManager extends RelationManager
                     // so a duplicate shows a form error instead of a 500.
                     ->unique(
                         ignoreRecord: true,
-                        modifyRuleUsing: fn (Unique $rule, RelationManager $livewire): Unique => $rule
-                            ->where('link_id', $livewire->getOwnerRecord()->getKey()),
+                        modifyRuleUsing: function (Unique $rule, RelationManager $livewire): Unique {
+                            $link = $livewire->getOwnerRecord();
+
+                            return $rule->where('link_id', $link instanceof Link ? $link->id : throw new LogicException('The rules relation manager has no link.'));
+                        },
                     ),
             ]);
     }

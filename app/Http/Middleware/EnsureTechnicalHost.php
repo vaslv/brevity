@@ -29,7 +29,7 @@ class EnsureTechnicalHost
     {
         $technicalHost = config('app.technical_host');
 
-        if ($technicalHost !== null && ! in_array(HttpHost::tryNormalize($request->host()), $this->technicalHosts((string) $technicalHost), true)) {
+        if (is_string($technicalHost) && ! in_array(HttpHost::tryNormalize($request->host()), $this->technicalHosts($technicalHost), true)) {
             abort(404);
         }
 

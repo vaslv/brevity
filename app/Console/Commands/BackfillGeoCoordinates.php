@@ -30,7 +30,7 @@ class BackfillGeoCoordinates extends Command
     {
         // Without a database every lookup returns null; bail early rather than
         // scan the dictionary for nothing. Not an error, just nothing to do.
-        if (! is_file((string) config('geo.database_path'))) {
+        if (! is_file(config()->string('geo.database_path'))) {
             $this->warn('Geo database not found; run geo:download-db first. Nothing to backfill.');
 
             return self::SUCCESS;
@@ -85,6 +85,10 @@ class BackfillGeoCoordinates extends Command
             ->take(self::CANDIDATE_IPS);
 
         foreach ($candidateIps as $ip) {
+            if (! is_string($ip)) {
+                continue;
+            }
+
             $resolved = $geoLocator->locate($ip);
 
             if ($resolved === null || $resolved->latitude === null || $resolved->longitude === null) {

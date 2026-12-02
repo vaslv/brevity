@@ -16,7 +16,7 @@ readonly class CallbackDataRenderer
     {
         $variables = $this->buildVariables($click);
 
-        return $this->renderValue($template, $variables);
+        return array_map(fn (mixed $item): mixed => $this->renderValue($item, $variables), $template);
     }
 
     /**

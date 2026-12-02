@@ -58,7 +58,7 @@ class ResolveLink extends Controller
 
         // The tracking-disable parameter is service plumbing — never leak it
         // into the target URL.
-        $disableParam = (string) config('tracking.disable_param');
+        $disableParam = config()->string('tracking.disable_param');
 
         if ($disableParam !== '') {
             unset($incoming[$disableParam]);
@@ -99,7 +99,7 @@ class ResolveLink extends Controller
 
     private function trackingDisabled(Request $request): bool
     {
-        $param = (string) config('tracking.disable_param');
+        $param = config()->string('tracking.disable_param');
 
         return $param !== '' && $request->query->has($param);
     }

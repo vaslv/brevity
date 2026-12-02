@@ -72,7 +72,7 @@ class MaxMindGeoLocator implements GeoLocator
             return $this->reader;
         }
 
-        $path = (string) config('geo.database_path');
+        $path = config()->string('geo.database_path');
 
         // A missing file is cheap to re-check every call and lets a freshly
         // installed database be picked up immediately, so it is not backed off.

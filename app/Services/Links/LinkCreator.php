@@ -68,7 +68,7 @@ class LinkCreator
      */
     private function parseInstant(?string $value): ?CarbonImmutable
     {
-        return $value === null ? null : CarbonImmutable::parse($value)->setTimezone(config('app.timezone'));
+        return $value === null ? null : CarbonImmutable::parse($value)->setTimezone(config()->string('app.timezone'));
     }
 
     /**
@@ -85,7 +85,7 @@ class LinkCreator
         $value = $data['domain'] ?? null;
 
         if (is_string($value) && $value !== '') {
-            return Domain::where('value', $value)->value('id');
+            return Domain::query()->where('value', $value)->first(['id'])?->id;
         }
 
         $strategy = $data['domain_strategy'] ?? null;
@@ -97,7 +97,7 @@ class LinkCreator
             );
         }
 
-        return Domain::where('is_default', true)->value('id');
+        return Domain::query()->where('is_default', true)->first(['id'])?->id;
     }
 
     private function selectDomainId(DomainSelectionStrategy $strategy, ?string $groupCode): int

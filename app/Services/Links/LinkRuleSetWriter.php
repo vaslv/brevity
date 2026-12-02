@@ -87,7 +87,8 @@ readonly class LinkRuleSetWriter
         return Condition::query()
             ->where('type', $type)
             ->whereRaw('"data"::jsonb = ?::jsonb', [$encoded])
-            ->value('id');
+            ->firstOrFail(['id'])
+            ->id;
     }
 
     private function resolveUrlId(string $rawUrl): int

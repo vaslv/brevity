@@ -8,6 +8,7 @@ use Filament\Resources\Pages\ListRecords;
 use Filament\Schemas\Components\Tabs\Tab;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Str;
+use Vaslv\LaravelSettings\SettingsManager;
 
 class ListSettings extends ListRecords
 {
@@ -24,7 +25,7 @@ class ListSettings extends ListRecords
                 ),
         ];
 
-        foreach (setting()->groups() as $group) {
+        foreach (app(SettingsManager::class)->groups() as $group) {
             $tabs[$group] = Tab::make(Str::title($group))
                 ->modifyQueryUsing(
                     fn (Builder $query) => $query->where('group', $group)

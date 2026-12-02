@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Models\LinkClickCounter;
 use Illuminate\Http\Request;
 
 /**
@@ -16,8 +17,8 @@ class LinkWithStatsResource extends LinkResource
     public function toArray(Request $request): array
     {
         $counters = $this->resource->clickCounters;
-        $total = (int) $counters->sum('count');
-        $bots = (int) $counters->where('is_bot', true)->sum('count');
+        $total = $counters->reduce(fn (int $sum, LinkClickCounter $counter): int => $sum + $counter->count, 0);
+        $bots = $counters->where('is_bot', true)->reduce(fn (int $sum, LinkClickCounter $counter): int => $sum + $counter->count, 0);
 
         return array_merge(parent::toArray($request), [
             'clicks' => [
