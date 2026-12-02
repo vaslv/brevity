@@ -19,7 +19,7 @@ RUN npm run build
 
 # The runtime base: PHP extensions only. Build tools (Composer, git, unzip) live in the
 # vendor stage below and never reach the final image.
-FROM dunglas/frankenphp:1.13.2-php8.4.27@sha256:0de5a32944f72c13b45d183e8e6c53546b8172cec21cc8599e24b12e0661506d AS base
+FROM dunglas/frankenphp:1.13.5-php8.4.27@sha256:8f0d509ad824fa86da88b55c5ea9f1605380f423ab55ec3a72864cc223491bfd AS base
 
 WORKDIR /app
 
