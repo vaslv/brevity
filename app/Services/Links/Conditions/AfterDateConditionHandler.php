@@ -33,6 +33,9 @@ final class AfterDateConditionHandler extends AbstractConditionHandler
         return $context->now->greaterThanOrEqualTo($afterTime);
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public static function rules(): array
     {
         return [

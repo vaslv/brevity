@@ -7,6 +7,9 @@ use Illuminate\Support\Str;
 
 abstract class AbstractConditionHandler implements ConditionHandler
 {
+    /**
+     * @return array<string, mixed>
+     */
     public static function rules(): array
     {
         return [];
@@ -20,6 +23,10 @@ abstract class AbstractConditionHandler implements ConditionHandler
             ->snake();
     }
 
+    /**
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
     public static function validate(array $data): array
     {
         $validator = Validator::make($data, static::rules());

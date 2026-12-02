@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Relations\BelongsToManyDomains;
+use Database\Factories\DomainGroupFactory;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -11,6 +12,8 @@ use Illuminate\Support\Str;
 class DomainGroup extends Model
 {
     use BelongsToManyDomains;
+
+    /** @use HasFactory<DomainGroupFactory> */
     use HasFactory;
 
     protected $fillable = [

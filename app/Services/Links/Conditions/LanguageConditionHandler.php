@@ -53,6 +53,9 @@ final class LanguageConditionHandler extends AbstractConditionHandler
         return false;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public static function rules(): array
     {
         return [

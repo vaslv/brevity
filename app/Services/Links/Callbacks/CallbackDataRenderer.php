@@ -6,6 +6,10 @@ use App\Models\Click;
 
 readonly class CallbackDataRenderer
 {
+    /**
+     * @param  array<array-key, mixed>  $template
+     * @return array<array-key, mixed>
+     */
     public function render(array $template, Click $click): array
     {
         $variables = $this->buildVariables($click);
@@ -67,6 +71,9 @@ readonly class CallbackDataRenderer
         return $variables;
     }
 
+    /**
+     * @param  array<string, string>  $variables
+     */
     private function renderString(string $template, array $variables): string
     {
         // Hyphens are allowed for the sake of {{click.query.sub-id}} — query
@@ -87,6 +94,9 @@ readonly class CallbackDataRenderer
         );
     }
 
+    /**
+     * @param  array<string, string>  $variables
+     */
     private function renderValue(mixed $value, array $variables): mixed
     {
         if (is_string($value)) {

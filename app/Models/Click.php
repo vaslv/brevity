@@ -11,6 +11,7 @@ use App\Models\Relations\BelongsToService;
 use App\Models\Relations\BelongsToUrl;
 use App\Models\Relations\BelongsToUserAgent;
 use App\Models\Relations\HasManyCallbacks;
+use Database\Factories\ClickFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -24,7 +25,10 @@ class Click extends Model
     use BelongsToService;
     use BelongsToUrl;
     use BelongsToUserAgent;
+
+    /** @use HasFactory<ClickFactory> */
     use HasFactory;
+
     use HasManyCallbacks;
 
     public const UPDATED_AT = null;

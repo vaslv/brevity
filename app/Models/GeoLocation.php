@@ -3,12 +3,15 @@
 namespace App\Models;
 
 use App\Models\Relations\HasManyClicks;
+use Database\Factories\GeoLocationFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class GeoLocation extends Model
 {
+    /** @use HasFactory<GeoLocationFactory> */
     use HasFactory;
+
     use HasManyClicks;
 
     public const UPDATED_AT = null;

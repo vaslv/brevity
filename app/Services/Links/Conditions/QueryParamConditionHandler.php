@@ -30,6 +30,9 @@ final class QueryParamConditionHandler extends AbstractConditionHandler
         return ($params[$key] ?? null) === $value;
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public static function rules(): array
     {
         return [

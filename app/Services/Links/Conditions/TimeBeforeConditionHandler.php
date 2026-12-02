@@ -29,6 +29,9 @@ final class TimeBeforeConditionHandler extends AbstractConditionHandler
         return $context->now->lessThan($beforeTime);
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public static function rules(): array
     {
         return [

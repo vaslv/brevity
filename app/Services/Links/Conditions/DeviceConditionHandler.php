@@ -29,6 +29,9 @@ final class DeviceConditionHandler extends AbstractConditionHandler
         return in_array($device, $this->deviceTypeDetector->typesFor($context->request->userAgent()), true);
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public static function rules(): array
     {
         return [

@@ -18,7 +18,7 @@ class SyncDomainsFromEnv extends Command
         $technicalHost = config('app.technical_host');
         $technicalHost = $technicalHost !== null ? HttpHost::normalize((string) $technicalHost) : null;
 
-        $shortLinkHosts = collect(config('app.hosts'))
+        $shortLinkHosts = collect(config()->array('app.hosts'))
             ->map(fn (string $host): string => HttpHost::normalize($host))
             ->reject(fn (string $host): bool => $host === $technicalHost)
             ->map(fn (string $host): string => DomainName::toAscii($host))

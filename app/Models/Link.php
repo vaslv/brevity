@@ -8,6 +8,7 @@ use App\Models\Relations\HasManyClickCounters;
 use App\Models\Relations\HasManyClicks;
 use App\Models\Relations\HasManyRules;
 use App\Services\Links\CodeStrategy\CodeGenerator;
+use Database\Factories\LinkFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -17,7 +18,10 @@ class Link extends Model
 {
     use BelongsToDomain;
     use BelongsToService;
+
+    /** @use HasFactory<LinkFactory> */
     use HasFactory;
+
     use HasManyClickCounters;
     use HasManyClicks;
     use HasManyRules;

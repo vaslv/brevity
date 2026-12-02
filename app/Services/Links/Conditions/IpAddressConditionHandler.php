@@ -38,6 +38,9 @@ final class IpAddressConditionHandler extends AbstractConditionHandler
         return self::patternMatchesIp($pattern, $ip);
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public static function rules(): array
     {
         return [

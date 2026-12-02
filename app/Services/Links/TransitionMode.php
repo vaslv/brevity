@@ -9,6 +9,9 @@ enum TransitionMode: string
         return $this === self::Delayed || $this === self::Manual;
     }
 
+    /**
+     * @return list<string>
+     */
     public static function values(): array
     {
         return array_map(static fn (self $type): string => $type->value, self::cases());

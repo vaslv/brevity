@@ -31,6 +31,9 @@ class ConditionRegistry
         return $this->getHandler($condition->type);
     }
 
+    /**
+     * @return list<string>
+     */
     public function types(): array
     {
         $types = array_keys($this->handlers);

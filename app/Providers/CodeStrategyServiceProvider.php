@@ -9,6 +9,9 @@ use Illuminate\Support\ServiceProvider;
 
 class CodeStrategyServiceProvider extends ServiceProvider implements DeferrableProvider
 {
+    /**
+     * @return list<class-string>
+     */
     public function provides(): array
     {
         return [CodeGenerator::class];
