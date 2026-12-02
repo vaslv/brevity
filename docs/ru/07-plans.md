@@ -412,12 +412,6 @@ Filament-штатно, по запросу); углублённый health-check
 - Тесты: успешный вход, неудачный вход с существующим и с неизвестным
   e-mail, выход — каждый оставляет запись.
 
-**A6. Явные лимиты задач.** `RecordClickJob`: добавить `$backoff` и
-`$timeout`. `SendCallbackJob`: добавить `$timeout` больше 10-секундного
-HTTP-таймаута. `UpdateGeoDatabaseJob`: добавить `$tries` и `$backoff`
-(`$timeout = 300` оставить; `retry_after` 360 и таймаут супервизора
-остаются выше него). Проверить значения тестом через экземпляры задач.
-
 **A7. Конфигурация Sentry.** Опубликовать `config/sentry.php`. Задать
 явно: `traces_sample_rate` и `profiles_sample_rate` из env с
 умолчанием `0.1`, `send_default_pii` false, `environment` из

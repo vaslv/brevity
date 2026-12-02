@@ -15,6 +15,14 @@ use Tests\TestCase;
  */
 class UpdateGeoDatabaseJobTest extends TestCase
 {
+    public function test_a_failed_run_is_retried_once_after_ten_minutes(): void
+    {
+        $job = new UpdateGeoDatabaseJob;
+
+        $this->assertSame(2, $job->tries);
+        $this->assertSame(600, $job->backoff);
+    }
+
     public function test_it_pins_a_timeout_between_the_http_fetch_and_its_supervisor(): void
     {
         $timeout = (new UpdateGeoDatabaseJob)->timeout;

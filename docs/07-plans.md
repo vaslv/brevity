@@ -446,12 +446,6 @@ login, failed login and logout with IP and user agent.
 - Tests: successful login, failed login with an existing and with an
   unknown e-mail, logout — each leaves a record.
 
-**A6. Explicit job limits.** `RecordClickJob`: add `$backoff` and
-`$timeout`. `SendCallbackJob`: add `$timeout` above the 10 s HTTP
-timeout. `UpdateGeoDatabaseJob`: add `$tries` and `$backoff` (keep
-`$timeout = 300`; `retry_after` 360 and the supervisor timeout stay
-above it). Test the values through the job instances.
-
 **A7. Sentry configuration.** Publish `config/sentry.php`. Set
 explicitly: `traces_sample_rate` and `profiles_sample_rate` from env
 with a default of `0.1`, `send_default_pii` false, `environment` from

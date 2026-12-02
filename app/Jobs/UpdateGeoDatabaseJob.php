@@ -15,12 +15,20 @@ class UpdateGeoDatabaseJob implements ShouldQueue
 {
     use Queueable;
 
+    public int $backoff = 600;
+
     // The download does an HTTP fetch of a ~50 MB archive
     // (GeoDatabaseDownloader uses Http::timeout(120)) plus extraction. This
     // timeout gives it room to finish; it runs on the dedicated supervisor-geo
     // pool whose worker timeout (330) clears this, and both sit below the queue
     // retry_after (360) so a still-running job is never released and re-reserved.
     public int $timeout = 300;
+
+    /**
+     * One retry after a failed run; GeoDatabaseUpdater keeps its own longer
+     * failure backoff for the next scheduled refresh.
+     */
+    public int $tries = 2;
 
     public function __construct()
     {

@@ -19,4 +19,10 @@ class SendCallbackJobBackoffTest extends TestCase
         $this->assertSame([60, 300, 900, 3600], $job->backoff());
         $this->assertCount($job->tries - 1, $job->backoff());
     }
+
+    public function test_the_timeout_clears_the_http_timeout_and_stays_under_the_worker(): void
+    {
+        // Above the 10 s HTTP timeout; supervisor-callbacks kills its worker at 60 s.
+        $this->assertSame(30, (new SendCallbackJob(1))->timeout);
+    }
 }

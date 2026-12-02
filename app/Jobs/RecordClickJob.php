@@ -17,6 +17,18 @@ class RecordClickJob implements ShouldQueue
 {
     use Queueable;
 
+    /**
+     * Seconds before the second and the third attempt.
+     *
+     * @var list<int>
+     */
+    public array $backoff = [5, 30];
+
+    /**
+     * Below the 60 s worker timeout of supervisor-1; a click write takes milliseconds.
+     */
+    public int $timeout = 30;
+
     public int $tries = 3;
 
     public function __construct(

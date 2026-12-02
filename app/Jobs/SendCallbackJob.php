@@ -20,6 +20,11 @@ class SendCallbackJob implements ShouldQueue
 
     private const int MAX_RESPONSE_BODY_LENGTH = 10_000;
 
+    /**
+     * Above the 10 s HTTP timeout, below the 60 s worker timeout of supervisor-callbacks.
+     */
+    public int $timeout = 30;
+
     public int $tries = 5;
 
     public function __construct(private readonly int $callbackId)
