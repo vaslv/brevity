@@ -446,11 +446,6 @@ login, failed login and logout with IP and user agent.
 - Tests: successful login, failed login with an existing and with an
   unknown e-mail, logout — each leaves a record.
 
-**A8. Structured logs.** `.env.production.example`:
-`LOG_CHANNEL=stderr`,
-`LOG_STDERR_FORMATTER=Monolog\Formatter\JsonFormatter`. `.env.example`:
-`LOG_STACK=daily` instead of `single`. Update `docs/06-deploy.md`.
-
 **A9. Dry-run by default for bulk data commands.** `PruneClickIps`,
 `PruneLinkClicks`, `RebuildClickCounters`, `BackfillGeoCoordinates`,
 `LocateClicks`, `DetectBotUserAgents` follow `PruneDeadLinks`: without

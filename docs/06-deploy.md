@@ -317,6 +317,12 @@ docker compose -p brevity-gen-<N> logs --tail 100 web horizon scheduler
 curl -sI https://brevity.example.com/up   # X-Brevity-Generation: <N>
 ```
 
+The application logs to stderr, one JSON object per line
+(`LOG_CHANNEL=stderr`, `LOG_STDERR_FORMATTER=Monolog\Formatter\JsonFormatter`).
+The same stream also carries plain lines from Octane and Horizon, so
+filter with `jq -R`, for example
+`docker compose -p brevity-gen-<N> logs --no-log-prefix web | jq -R 'fromjson? | select(.level_name == "ERROR")'`.
+
 `sh deploy-host.sh entrance` applies a changed Caddy service definition
 (a new Caddy image digest, ports, limits): it validates the configuration
 and recreates Caddy, then recreates a Redis instance whose definition

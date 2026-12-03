@@ -412,11 +412,6 @@ Filament-штатно, по запросу); углублённый health-check
 - Тесты: успешный вход, неудачный вход с существующим и с неизвестным
   e-mail, выход — каждый оставляет запись.
 
-**A8. Структурированные логи.** `.env.production.example`:
-`LOG_CHANNEL=stderr`,
-`LOG_STDERR_FORMATTER=Monolog\Formatter\JsonFormatter`. `.env.example`:
-`LOG_STACK=daily` вместо `single`. Обновить `docs/06-deploy.md`.
-
 **A9. Dry-run по умолчанию у массовых команд.** `PruneClickIps`,
 `PruneLinkClicks`, `RebuildClickCounters`, `BackfillGeoCoordinates`,
 `LocateClicks`, `DetectBotUserAgents` следуют `PruneDeadLinks`: без
