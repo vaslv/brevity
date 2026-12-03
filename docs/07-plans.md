@@ -215,6 +215,8 @@ legacy routes keep the old format until decommissioned.
 - `clicks:prune --link=` (+ an admin action) — deletes a link's clicks
   (GDPR requests, scanner junk, TRK-06); transactional with a rebuild
   of that link's counters.
+- `ips:prune` and `clicks:prune`, like the other bulk data commands,
+  change nothing without `--execute` and take `--limit`.
 
 **Admin panel.** Deletion threshold: `requiresConfirmation` with a
 warning when clicks exceed the threshold (config, default 15); "hide
@@ -445,14 +447,6 @@ login, failed login and logout with IP and user agent.
   (with the guards from A5).
 - Tests: successful login, failed login with an existing and with an
   unknown e-mail, logout — each leaves a record.
-
-**A9. Dry-run by default for bulk data commands.** `PruneClickIps`,
-`PruneLinkClicks`, `RebuildClickCounters`, `BackfillGeoCoordinates`,
-`LocateClicks`, `DetectBotUserAgents` follow `PruneDeadLinks`: without
-`--execute` they only report what would change; add `--limit`. The
-scheduled `ips:prune` gets `--execute`. Update the command list in the
-docs and the pending post-deploy steps that call these commands.
-Tests: no writes without `--execute`; `--limit` is respected.
 
 **A10. Time-zone-aware timestamps in framework tables.** New migration
 converting `users`, `password_reset_tokens`, `personal_access_tokens`

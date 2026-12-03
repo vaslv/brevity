@@ -2,20 +2,36 @@
 
 namespace App\Console\Commands;
 
+use App\Console\Commands\Concerns\AppliesChangesOnlyWithExecute;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
-#[Signature('clicks:rebuild-counters')]
+#[Signature('clicks:rebuild-counters {--execute : Apply the changes; without it the command only reports them}')]
 #[Description('Rebuild link_click_counters from the clicks table. Initial backfill after deploy and reconciliation after bulk click changes.')]
 class RebuildClickCounters extends Command
 {
+    // No --limit: the rebuild replaces the whole table in one transaction, a
+    // partial rebuild would leave the counters inconsistent.
+    use AppliesChangesOnlyWithExecute;
+
     private const LOCK_SECONDS = 3600;
 
     public function handle(): int
     {
+        if (! $this->executes()) {
+            $current = DB::table('link_click_counters')->count();
+            $rebuilt = DB::table('clicks')
+                ->leftJoin('user_agents', 'user_agents.id', '=', 'clicks.user_agent_id')
+                ->distinct()
+                ->count(DB::raw('(clicks.link_id, coalesce(user_agents.is_bot, false))'));
+            $this->reportDryRun("Would replace {$current} counter row(s) with {$rebuilt}.");
+
+            return self::SUCCESS;
+        }
+
         $lock = Cache::lock('clicks:rebuild-counters', self::LOCK_SECONDS);
 
         if (! $lock->get()) {

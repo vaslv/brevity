@@ -2,6 +2,8 @@
 
 namespace App\Console\Commands;
 
+use App\Console\Commands\Concerns\AppliesChangesOnlyWithExecute;
+use App\Console\Commands\Concerns\BoundsRowsWithLimit;
 use App\Models\Click;
 use App\Models\GeoLocation;
 use App\Services\Links\Geo\GeoLocationResolver;
@@ -12,10 +14,13 @@ use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Cache;
 
-#[Signature('geo:backfill-coordinates')]
+#[Signature('geo:backfill-coordinates {--execute : Apply the changes; without it the command only reports them} {--limit=0 : Fill at most this many locations (0 = all)}')]
 #[Description('Backfill coordinates for geo_locations rows created before coordinates were captured. Each row is resolved through a recent related click IP against the local MaxMind database; the coordinates are taken only when the IP still resolves to the same tuple. Idempotent — safe to run repeatedly.')]
 class BackfillGeoCoordinates extends Command
 {
+    use AppliesChangesOnlyWithExecute;
+    use BoundsRowsWithLimit;
+
     // Distinct recent IPs tried per row: the first one may have been reassigned
     // to another city since the tuple was created, so try a few before giving
     // up. Sourced from the latest clicks — recent IPs are least likely to have
@@ -28,6 +33,8 @@ class BackfillGeoCoordinates extends Command
 
     public function handle(GeoLocator $geoLocator, GeoLocationResolver $resolver): int
     {
+        $limit = $this->rowLimit();
+
         // Without a database every lookup returns null; bail early rather than
         // scan the dictionary for nothing. Not an error, just nothing to do.
         if (! is_file(config()->string('geo.database_path'))) {
@@ -38,7 +45,8 @@ class BackfillGeoCoordinates extends Command
 
         $lock = Cache::lock('geo:backfill-coordinates', self::LOCK_SECONDS);
 
-        if (! $lock->get()) {
+        // A dry run only reads, so it neither needs nor takes the lock.
+        if ($this->executes() && ! $lock->get()) {
             $this->warn('Another geo:backfill-coordinates run is in progress; aborting.');
 
             return self::FAILURE;
@@ -52,16 +60,26 @@ class BackfillGeoCoordinates extends Command
             // revisited.
             GeoLocation::query()
                 ->whereNull('latitude')
-                ->chunkById(self::CHUNK, function (Collection $locations) use ($geoLocator, $resolver, &$filled): void {
+                ->chunkById(self::CHUNK, function (Collection $locations) use ($geoLocator, $resolver, $limit, &$filled): bool {
                     /** @var GeoLocation $location */
                     foreach ($locations as $location) {
-                        if ($this->backfillLocation($geoLocator, $resolver, $location)) {
-                            $filled++;
+                        if ($this->backfillLocation($geoLocator, $resolver, $location) && ++$filled >= $limit && $limit > 0) {
+                            return false; // stop the chunk loop at the limit
                         }
                     }
+
+                    return true;
                 });
         } finally {
-            $lock->release();
+            if ($this->executes()) {
+                $lock->release();
+            }
+        }
+
+        if (! $this->executes()) {
+            $this->reportDryRun("Would backfill coordinates for {$filled} geo location(s).");
+
+            return self::SUCCESS;
         }
 
         $this->info("Backfilled coordinates for {$filled} geo location(s).");
@@ -102,10 +120,12 @@ class BackfillGeoCoordinates extends Command
                 continue;
             }
 
-            $location->update([
-                'latitude' => $resolved->latitude,
-                'longitude' => $resolved->longitude,
-            ]);
+            if ($this->executes()) {
+                $location->update([
+                    'latitude' => $resolved->latitude,
+                    'longitude' => $resolved->longitude,
+                ]);
+            }
 
             return true;
         }

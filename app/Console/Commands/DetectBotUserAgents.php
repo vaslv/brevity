@@ -2,6 +2,8 @@
 
 namespace App\Console\Commands;
 
+use App\Console\Commands\Concerns\AppliesChangesOnlyWithExecute;
+use App\Console\Commands\Concerns\BoundsRowsWithLimit;
 use App\Models\UserAgent;
 use App\Services\Links\Clicks\BotDetector;
 use Illuminate\Console\Attributes\Description;
@@ -10,10 +12,13 @@ use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Cache;
 
-#[Signature('user-agents:detect-bots')]
+#[Signature('user-agents:detect-bots {--execute : Apply the changes; without it the command only reports them} {--limit=0 : Change at most this many flags (0 = all)}')]
 #[Description('Re-detect the is_bot flag for every user_agents row. Backfill after deploy and re-run after a pattern-library update.')]
 class DetectBotUserAgents extends Command
 {
+    use AppliesChangesOnlyWithExecute;
+    use BoundsRowsWithLimit;
+
     /**
      * Generous upper bound for one run; released in `finally` as soon as the
      * run ends. Detection is ~sub-ms per row, so even millions of unique UAs
@@ -25,6 +30,15 @@ class DetectBotUserAgents extends Command
 
     public function handle(BotDetector $botDetector): int
     {
+        $limit = $this->rowLimit();
+
+        if (! $this->executes()) {
+            $changed = $this->detect($botDetector, $limit);
+            $this->reportDryRun("Would change {$changed} flag(s).");
+
+            return self::SUCCESS;
+        }
+
         $lock = Cache::lock('user-agents:detect-bots', self::LOCK_SECONDS);
 
         if (! $lock->get()) {
@@ -34,7 +48,7 @@ class DetectBotUserAgents extends Command
         }
 
         try {
-            $changed = $this->detect($botDetector);
+            $changed = $this->detect($botDetector, $limit);
         } finally {
             $lock->release();
         }
@@ -50,17 +64,24 @@ class DetectBotUserAgents extends Command
         return self::SUCCESS;
     }
 
-    private function detect(BotDetector $botDetector): int
+    /**
+     * Counts the flags that flip, and writes them only with --execute.
+     */
+    private function detect(BotDetector $botDetector, int $limit): int
     {
         $changed = 0;
 
         UserAgent::query()
             ->orderBy('id')
-            ->chunkById(500, function (Collection $userAgents) use ($botDetector, &$changed): void {
+            ->chunkById(500, function (Collection $userAgents) use ($botDetector, $limit, &$changed): bool {
                 $flip = ['flag' => [], 'unflag' => []];
 
                 /** @var UserAgent $userAgent */
                 foreach ($userAgents as $userAgent) {
+                    if ($limit > 0 && $changed + count($flip['flag']) + count($flip['unflag']) >= $limit) {
+                        break;
+                    }
+
                     $isBot = $botDetector->isBot($userAgent->value);
 
                     if ($isBot !== $userAgent->is_bot) {
@@ -70,11 +91,14 @@ class DetectBotUserAgents extends Command
 
                 // Batch per chunk: only rows whose flag actually flips are written.
                 foreach (['flag' => true, 'unflag' => false] as $key => $value) {
-                    if ($flip[$key] !== []) {
+                    if ($flip[$key] !== [] && $this->executes()) {
                         UserAgent::query()->whereIn('id', $flip[$key])->update(['is_bot' => $value]);
-                        $changed += count($flip[$key]);
                     }
+
+                    $changed += count($flip[$key]);
                 }
+
+                return $limit === 0 || $changed < $limit;
             });
 
         return $changed;

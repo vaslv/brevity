@@ -26,7 +26,7 @@ class BackfillGeoCoordinatesCommandTest extends TestCase
         config(['geo.database_path' => base_path('tests/Fixtures/geo/does-not-exist.mmdb')]);
         $location = $this->locationWithoutCoordinates(['country_code' => 'GB', 'region' => 'England', 'city' => 'London']);
 
-        $this->artisan('geo:backfill-coordinates')
+        $this->artisan('geo:backfill-coordinates --execute')
             ->expectsOutputToContain('Geo database not found')
             ->assertSuccessful();
 
@@ -39,7 +39,7 @@ class BackfillGeoCoordinatesCommandTest extends TestCase
         $this->assertTrue($lock->get());
 
         try {
-            $this->artisan('geo:backfill-coordinates')->assertFailed();
+            $this->artisan('geo:backfill-coordinates --execute')->assertFailed();
         } finally {
             $lock->release();
         }
@@ -51,7 +51,7 @@ class BackfillGeoCoordinatesCommandTest extends TestCase
         $ip = IpAddress::query()->create(['value' => '81.2.69.142']);
         Click::factory()->create(['geo_location_id' => $location->id, 'ip_address_id' => $ip->id]);
 
-        $this->artisan('geo:backfill-coordinates')
+        $this->artisan('geo:backfill-coordinates --execute')
             ->expectsOutputToContain('Backfilled coordinates for 1 geo location(s).')
             ->assertSuccessful();
 
@@ -72,7 +72,7 @@ class BackfillGeoCoordinatesCommandTest extends TestCase
         $ip = IpAddress::query()->create(['value' => '81.2.69.142']);
         Click::factory()->create(['geo_location_id' => $location->id, 'ip_address_id' => $ip->id]);
 
-        $this->artisan('geo:backfill-coordinates')
+        $this->artisan('geo:backfill-coordinates --execute')
             ->expectsOutputToContain('Backfilled coordinates for 0 geo location(s).')
             ->assertSuccessful();
 
@@ -89,7 +89,7 @@ class BackfillGeoCoordinatesCommandTest extends TestCase
         $ip = IpAddress::query()->create(['value' => '81.2.69.142']);
         Click::factory()->create(['geo_location_id' => $location->id, 'ip_address_id' => $ip->id]);
 
-        $this->artisan('geo:backfill-coordinates')
+        $this->artisan('geo:backfill-coordinates --execute')
             ->expectsOutputToContain('Backfilled coordinates for 0 geo location(s).')
             ->assertSuccessful();
 
@@ -102,7 +102,7 @@ class BackfillGeoCoordinatesCommandTest extends TestCase
         $location = $this->locationWithoutCoordinates(['country_code' => 'GB', 'region' => 'England', 'city' => 'London']);
         Click::factory()->create(['geo_location_id' => $location->id, 'ip_address_id' => null]);
 
-        $this->artisan('geo:backfill-coordinates')
+        $this->artisan('geo:backfill-coordinates --execute')
             ->expectsOutputToContain('Backfilled coordinates for 0 geo location(s).')
             ->assertSuccessful();
 
@@ -120,7 +120,7 @@ class BackfillGeoCoordinatesCommandTest extends TestCase
         Click::factory()->create(['geo_location_id' => $location->id, 'ip_address_id' => $resolvable->id]);
         Click::factory()->create(['geo_location_id' => $location->id, 'ip_address_id' => $unknown->id]);
 
-        $this->artisan('geo:backfill-coordinates')
+        $this->artisan('geo:backfill-coordinates --execute')
             ->expectsOutputToContain('Backfilled coordinates for 1 geo location(s).')
             ->assertSuccessful();
 

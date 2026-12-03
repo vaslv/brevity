@@ -31,7 +31,7 @@ class RebuildClickCountersCommandTest extends TestCase
         $this->assertTrue($lock->get());
 
         try {
-            $this->artisan('clicks:rebuild-counters')->assertFailed();
+            $this->artisan('clicks:rebuild-counters --execute')->assertFailed();
         } finally {
             $lock->release();
         }
@@ -57,7 +57,7 @@ class RebuildClickCountersCommandTest extends TestCase
             'link_id' => $link->id, 'is_bot' => false, 'slot' => 42, 'count' => 99,
         ]);
 
-        $this->artisan('clicks:rebuild-counters')->assertSuccessful();
+        $this->artisan('clicks:rebuild-counters --execute')->assertSuccessful();
 
         $this->assertSame(4, $this->counterSum($link->id, isBot: false));
         $this->assertSame(2, $this->counterSum($link->id, isBot: true));
@@ -76,7 +76,7 @@ class RebuildClickCountersCommandTest extends TestCase
             'link_id' => $link->id, 'is_bot' => false, 'slot' => 1, 'count' => 5,
         ]);
 
-        $this->artisan('clicks:rebuild-counters')
+        $this->artisan('clicks:rebuild-counters --execute')
             ->expectsOutputToContain('0 row(s)')
             ->assertSuccessful();
 

@@ -31,7 +31,7 @@ class DetectBotUserAgentsCommandTest extends TestCase
         $this->assertTrue($lock->get());
 
         try {
-            $this->artisan('user-agents:detect-bots')->assertFailed();
+            $this->artisan('user-agents:detect-bots --execute')->assertFailed();
         } finally {
             $lock->release();
         }
@@ -44,7 +44,7 @@ class DetectBotUserAgentsCommandTest extends TestCase
         $crawler = UserAgent::factory()->create(['value' => self::CRAWLER_UA, 'is_bot' => false]);
         $browser = UserAgent::factory()->create(['value' => self::BROWSER_UA, 'is_bot' => false]);
 
-        $this->artisan('user-agents:detect-bots')
+        $this->artisan('user-agents:detect-bots --execute')
             ->expectsOutputToContain('1 flag(s) changed')
             ->assertSuccessful();
 
@@ -57,7 +57,7 @@ class DetectBotUserAgentsCommandTest extends TestCase
         UserAgent::factory()->bot()->create();
         UserAgent::factory()->create(['value' => self::BROWSER_UA, 'is_bot' => false]);
 
-        $this->artisan('user-agents:detect-bots')
+        $this->artisan('user-agents:detect-bots --execute')
             ->expectsOutputToContain('0 flag(s) changed')
             ->assertSuccessful();
     }
@@ -66,7 +66,7 @@ class DetectBotUserAgentsCommandTest extends TestCase
     {
         $wronglyFlagged = UserAgent::factory()->create(['value' => self::BROWSER_UA, 'is_bot' => true]);
 
-        $this->artisan('user-agents:detect-bots')->assertSuccessful();
+        $this->artisan('user-agents:detect-bots --execute')->assertSuccessful();
 
         $this->assertFalse($wronglyFlagged->refresh()->is_bot);
     }

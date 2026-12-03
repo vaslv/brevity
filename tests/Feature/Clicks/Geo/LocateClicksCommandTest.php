@@ -29,7 +29,7 @@ class LocateClicksCommandTest extends TestCase
         // ips:prune already detached the IP: nothing to locate against.
         $click = Click::factory()->create(['ip_address_id' => null]);
 
-        $this->artisan('geo:locate-clicks')
+        $this->artisan('geo:locate-clicks --execute')
             ->expectsOutputToContain('Located 0 click(s).')
             ->assertSuccessful();
 
@@ -41,7 +41,7 @@ class LocateClicksCommandTest extends TestCase
         $ip = IpAddress::query()->create(['value' => '203.0.113.9']);
         $click = Click::factory()->create(['ip_address_id' => $ip->id]);
 
-        $this->artisan('geo:locate-clicks')
+        $this->artisan('geo:locate-clicks --execute')
             ->expectsOutputToContain('Located 0 click(s).')
             ->assertSuccessful();
 
@@ -54,7 +54,7 @@ class LocateClicksCommandTest extends TestCase
         $ip = IpAddress::query()->create(['value' => '81.2.69.142']);
         $click = Click::factory()->create(['ip_address_id' => $ip->id]);
 
-        $this->artisan('geo:locate-clicks')
+        $this->artisan('geo:locate-clicks --execute')
             ->expectsOutputToContain('Geo database not found')
             ->assertSuccessful();
 
@@ -68,7 +68,7 @@ class LocateClicksCommandTest extends TestCase
         $this->assertTrue($lock->get());
 
         try {
-            $this->artisan('geo:locate-clicks')->assertFailed();
+            $this->artisan('geo:locate-clicks --execute')->assertFailed();
         } finally {
             $lock->release();
         }
@@ -79,7 +79,7 @@ class LocateClicksCommandTest extends TestCase
         $ip = IpAddress::query()->create(['value' => '81.2.69.142']);
         $click = Click::factory()->create(['ip_address_id' => $ip->id]);
 
-        $this->artisan('geo:locate-clicks')
+        $this->artisan('geo:locate-clicks --execute')
             ->expectsOutputToContain('Located 1 click(s).')
             ->assertSuccessful();
 
@@ -94,7 +94,7 @@ class LocateClicksCommandTest extends TestCase
         $a = Click::factory()->create(['ip_address_id' => $ip->id]);
         $b = Click::factory()->create(['ip_address_id' => $ip->id]);
 
-        $this->artisan('geo:locate-clicks')
+        $this->artisan('geo:locate-clicks --execute')
             ->expectsOutputToContain('Located 2 click(s).')
             ->assertSuccessful();
 
@@ -133,7 +133,7 @@ class LocateClicksCommandTest extends TestCase
         Click::factory()->create(['ip_address_id' => $ip->id]);
         Click::factory()->create(['ip_address_id' => $ip->id]);
 
-        $this->artisan('geo:locate-clicks', ['--limit' => 1])
+        $this->artisan('geo:locate-clicks', ['--execute' => true, '--limit' => '1'])
             ->expectsOutputToContain('Located 1 click(s).')
             ->assertSuccessful();
 

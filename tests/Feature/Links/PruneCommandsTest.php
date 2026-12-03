@@ -26,7 +26,7 @@ class PruneCommandsTest extends TestCase
 
     public function test_clicks_prune_requires_an_existing_link(): void
     {
-        $this->artisan('clicks:prune --link=missing')->assertFailed();
+        $this->artisan('clicks:prune --execute --link=missing')->assertFailed();
         $this->artisan('clicks:prune')->assertFailed();
     }
 
@@ -47,7 +47,7 @@ class PruneCommandsTest extends TestCase
         $otherClick = Click::factory()->create(['link_id' => $other->id]);
         LinkClickCounter::query()->create(['link_id' => $other->id, 'is_bot' => false, 'slot' => 1, 'count' => 1]);
 
-        $this->artisan('clicks:prune --link='.$link->code)
+        $this->artisan('clicks:prune --execute --link='.$link->code)
             ->expectsOutputToContain('Deleted 1 click(s)')
             ->assertSuccessful();
 
@@ -65,7 +65,7 @@ class PruneCommandsTest extends TestCase
         Click::factory()->create(['link_id' => $link->id]);
         $link->delete();
 
-        $this->artisan('clicks:prune --link='.$link->code)
+        $this->artisan('clicks:prune --execute --link='.$link->code)
             ->expectsOutputToContain('Deleted 1 click(s)')
             ->assertSuccessful();
     }
@@ -76,7 +76,7 @@ class PruneCommandsTest extends TestCase
         $this->assertTrue($lock->get());
 
         try {
-            $this->artisan('ips:prune')->assertFailed();
+            $this->artisan('ips:prune --execute')->assertFailed();
         } finally {
             $lock->release();
         }
@@ -94,7 +94,7 @@ class PruneCommandsTest extends TestCase
 
         $freshClick = Click::factory()->create(['ip_address_id' => $freshIp->id]);
 
-        $this->artisan('ips:prune')->assertSuccessful();
+        $this->artisan('ips:prune --execute')->assertSuccessful();
 
         $this->assertNull($oldClick->refresh()->ip_address_id);
         $this->assertSame($freshIp->id, $freshClick->refresh()->ip_address_id);

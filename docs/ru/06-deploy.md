@@ -309,6 +309,13 @@ docker compose -p brevity-gen-<N> logs --tail 100 web horizon scheduler
 curl -sI https://brevity.example.com/up   # X-Brevity-Generation: <N>
 ```
 
+Массовые команды над данными — `ips:prune`, `clicks:prune`,
+`clicks:rebuild-counters`, `geo:backfill-coordinates`,
+`geo:locate-clicks`, `user-agents:detect-bots` — без `--execute` только
+сообщают, что изменят. `--limit=<N>` ограничивает число строк за прогон
+(у всех, кроме `clicks:rebuild-counters`: он заменяет таблицу целиком).
+Scheduler запускает `ips:prune --execute`.
+
 Приложение пишет логи в stderr, по объекту JSON на строку
 (`LOG_CHANNEL=stderr`, `LOG_STDERR_FORMATTER=Monolog\Formatter\JsonFormatter`).
 В том же потоке идут и обычные строки Octane и Horizon, поэтому
@@ -410,8 +417,8 @@ COMMIT;
 миграций:
 
 ```bash
-sh deploy-host.sh artisan user-agents:detect-bots
-sh deploy-host.sh artisan clicks:rebuild-counters   # только ПОСЛЕ detect-bots
+sh deploy-host.sh artisan user-agents:detect-bots --execute
+sh deploy-host.sh artisan clicks:rebuild-counters --execute   # только ПОСЛЕ detect-bots
 ```
 
 Порядок обязателен: `rebuild-counters` берёт флаг бота из `user_agents`,
@@ -479,7 +486,7 @@ EXCLUSIVE от `ADD COLUMN`. На таблице в миллионы строк 
   в фоне отдельными заходами:
 
   ```bash
-  sh deploy-host.sh artisan geo:locate-clicks
+  sh deploy-host.sh artisan geo:locate-clicks --execute
   ```
 
 **`trustProxies`.** Приложение доверяет `X-Forwarded-*` из

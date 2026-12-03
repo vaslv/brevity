@@ -30,7 +30,7 @@ Schedule::command('sanctum:prune-expired --hours=24')
 
 // IP retention (decision 2026-07-11): detach IPs from old clicks and drop
 // orphaned ip_addresses rows.
-Schedule::command('ips:prune')
+Schedule::command('ips:prune --execute')
     ->daily()
     ->withoutOverlapping(360)
     ->onOneServer()

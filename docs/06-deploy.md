@@ -317,6 +317,13 @@ docker compose -p brevity-gen-<N> logs --tail 100 web horizon scheduler
 curl -sI https://brevity.example.com/up   # X-Brevity-Generation: <N>
 ```
 
+Bulk data commands — `ips:prune`, `clicks:prune`,
+`clicks:rebuild-counters`, `geo:backfill-coordinates`,
+`geo:locate-clicks`, `user-agents:detect-bots` — only report what they
+would change; add `--execute` to apply it. `--limit=<N>` bounds the
+rows one run changes (all but `clicks:rebuild-counters`, which replaces
+the whole table at once). The scheduler runs `ips:prune --execute`.
+
 The application logs to stderr, one JSON object per line
 (`LOG_CHANNEL=stderr`, `LOG_STDERR_FORMATTER=Monolog\Formatter\JsonFormatter`).
 The same stream also carries plain lines from Octane and Horizon, so
@@ -421,8 +428,8 @@ cross them off here afterwards. Migrations apply automatically (scheduler).
 the migrations:
 
 ```bash
-sh deploy-host.sh artisan user-agents:detect-bots
-sh deploy-host.sh artisan clicks:rebuild-counters   # only AFTER detect-bots
+sh deploy-host.sh artisan user-agents:detect-bots --execute
+sh deploy-host.sh artisan clicks:rebuild-counters --execute   # only AFTER detect-bots
 ```
 
 The order is mandatory: `rebuild-counters` takes the bot flag from
@@ -505,7 +512,7 @@ After the migration:
   the background in separate passes:
 
   ```bash
-  sh deploy-host.sh artisan geo:locate-clicks
+  sh deploy-host.sh artisan geo:locate-clicks --execute
   ```
 
 **`trustProxies`.** The application trusts `X-Forwarded-*` from
