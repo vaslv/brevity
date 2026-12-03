@@ -446,14 +446,6 @@ login, failed login and logout with IP and user agent.
 - Tests: successful login, failed login with an existing and with an
   unknown e-mail, logout — each leaves a record.
 
-**A7. Sentry configuration.** Publish `config/sentry.php`. Set
-explicitly: `traces_sample_rate` and `profiles_sample_rate` from env
-with a default of `0.1`, `send_default_pii` false, `environment` from
-`SENTRY_ENVIRONMENT`, and an ignore list for 404, validation and
-authorization exceptions. Add the keys with comments to both env
-templates; pin `SENTRY_LARAVEL_DSN=""` in `phpunit.xml`. Test the
-config values.
-
 **A8. Structured logs.** `.env.production.example`:
 `LOG_CHANNEL=stderr`,
 `LOG_STDERR_FORMATTER=Monolog\Formatter\JsonFormatter`. `.env.example`:

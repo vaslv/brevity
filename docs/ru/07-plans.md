@@ -412,14 +412,6 @@ Filament-штатно, по запросу); углублённый health-check
 - Тесты: успешный вход, неудачный вход с существующим и с неизвестным
   e-mail, выход — каждый оставляет запись.
 
-**A7. Конфигурация Sentry.** Опубликовать `config/sentry.php`. Задать
-явно: `traces_sample_rate` и `profiles_sample_rate` из env с
-умолчанием `0.1`, `send_default_pii` false, `environment` из
-`SENTRY_ENVIRONMENT`, список игнорируемых исключений для 404,
-валидации и авторизации. Добавить ключи с комментариями в оба шаблона
-env; закрепить `SENTRY_LARAVEL_DSN=""` в `phpunit.xml`. Проверить
-значения конфига тестом.
-
 **A8. Структурированные логи.** `.env.production.example`:
 `LOG_CHANNEL=stderr`,
 `LOG_STDERR_FORMATTER=Monolog\Formatter\JsonFormatter`. `.env.example`:
