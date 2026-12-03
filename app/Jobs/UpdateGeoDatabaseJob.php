@@ -18,11 +18,13 @@ class UpdateGeoDatabaseJob implements ShouldQueue
     public int $backoff = 600;
 
     // The download does an HTTP fetch of a ~50 MB archive
-    // (GeoDatabaseDownloader uses Http::timeout(120)) plus extraction. This
-    // timeout gives it room to finish; it runs on the dedicated supervisor-geo
-    // pool whose worker timeout (330) clears this, and both sit below the queue
-    // retry_after (360) so a still-running job is never released and re-reserved.
-    public int $timeout = 300;
+    // (GeoDatabaseDownloader uses Http::timeout(75)) plus extraction. This
+    // timeout gives it room to finish and stays under the 120 s Horizon gets to
+    // stop during a deploy, so a deploy never kills a running download. It runs
+    // on the dedicated supervisor-geo pool whose worker timeout (110) clears
+    // this, and both sit below the queue retry_after (360) so a still-running
+    // job is never released and re-reserved.
+    public int $timeout = 100;
 
     /**
      * One retry after a failed run; GeoDatabaseUpdater keeps its own longer

@@ -32,7 +32,7 @@ single line naming the live generation.
    PostgreSQL) without recreating them, start Caddy if it is not running,
    apply a changed `Caddyfile` with `caddy validate` and `caddy reload`.
 3. Stop the scheduler and Horizon of the live generation (Horizon finishes
-   its running jobs, up to 360 s), then hand the `brevity_geoip_data`
+   its running jobs, up to 120 s), then hand the `brevity_geoip_data`
    volume to the user of the new image.
 4. Run `migrate --force` and `domains:sync` from the new image.
 5. Start the new web role and wait for its health check.
@@ -376,7 +376,7 @@ the window. In the window, as the installation user:
    `import brevity_maintenance` into `caddy/conf/upstream.caddy` and run
    `docker exec <caddy container> caddy reload --config /etc/caddy/conf/Caddyfile --adapter caddyfile`.
 2. Remove the live generation (Horizon finishes its running jobs):
-   `docker compose -p brevity-gen-<N> down --timeout 360`.
+   `docker compose -p brevity-gen-<N> down --timeout 120`.
 3. Remove Redis and the network (the queue stays on the `brevity_redis_data`
    volume): `docker compose -p brevity --env-file .env -f docker-compose.production.yml rm -sf redis redis-cache`,
    then `docker network rm brevity_proxy`.

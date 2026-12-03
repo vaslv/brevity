@@ -236,11 +236,12 @@ return [
 
         // Dedicated pool for the geo database auto-update. The download is a rare
         // (hourly at most), long-running IO job that must not sit on the
-        // click-recording pool, and its worker timeout (330) must sit above the
-        // job's own timeout (300) and below the queue retry_after (360): a
-        // download still in flight when a deploy terminates Horizon then finishes
-        // within the shutdown grace instead of being SIGKILLed at supervisor-1's
-        // 60s (which would skip the finally that releases the download lock).
+        // click-recording pool, and its worker timeout (110) must sit above the
+        // job's own timeout (100) and below both the queue retry_after (360) and
+        // the 120 s Horizon gets to stop during a deploy: a download still in
+        // flight when a deploy terminates Horizon then finishes within the
+        // shutdown grace instead of being SIGKILLed (which would skip the
+        // finally that releases the download lock).
         'supervisor-geo' => [
             'connection' => 'redis',
             'queue' => ['geo'],
@@ -251,7 +252,7 @@ return [
             'maxJobs' => 0,
             'memory' => 128,
             'tries' => 1,
-            'timeout' => 330,
+            'timeout' => 110,
             'nice' => 0,
         ],
     ],

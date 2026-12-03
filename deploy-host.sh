@@ -103,7 +103,7 @@ generation() {
 }
 
 project_down() {
-    (cd / && docker compose -p "$1" down --timeout 360)
+    (cd / && docker compose -p "$1" down --timeout 120)
 }
 
 lock() {
@@ -327,7 +327,7 @@ stop_background() {
     fi
     for id in $ids; do
         stopped="$stopped $id"
-        docker stop --time 360 "$id" >/dev/null
+        docker stop --time 120 "$id" >/dev/null
     done
 }
 

@@ -23,9 +23,9 @@ use SplFileInfo;
 class GeoDatabaseDownloader
 {
     // Well under LOCK_SECONDS so a slow download cannot outlive the lock, and
-    // matched by the queue timeout chain (UpdateGeoDatabaseJob timeout 300 >
-    // this; see config/horizon.php supervisor-geo).
-    private const DOWNLOAD_TIMEOUT_SECONDS = 120;
+    // matched by the queue timeout chain (UpdateGeoDatabaseJob timeout 100 >
+    // this plus extraction; see config/horizon.php supervisor-geo).
+    private const DOWNLOAD_TIMEOUT_SECONDS = 75;
 
     private const LOCK_KEY = 'geo:download';
 

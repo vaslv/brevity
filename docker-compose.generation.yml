@@ -78,10 +78,10 @@ services:
 
   horizon:
     <<: *laravel
-    # On SIGTERM Horizon stops taking jobs and lets running ones finish. The geo download runs
-    # up to 300s (supervisor-geo grace 330s): a shorter grace would kill it mid-run and wedge
-    # the download lock.
-    stop_grace_period: 360s
+    # On SIGTERM Horizon stops taking jobs and lets running ones finish. Every job times out
+    # below 120s (the geo download at 100s, supervisor-geo at 110s): a shorter grace would kill
+    # it mid-run and wedge the download lock.
+    stop_grace_period: 120s
     # The geo download unpacks a ~50 MB archive in memory (memory_limit 512M in the job).
     mem_limit: 1g
     cpus: 1.0

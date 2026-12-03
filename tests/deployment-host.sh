@@ -153,11 +153,11 @@ test "$(route)" = 'import brevity_generation brevity-web-1:8000 1'
 test "$(active)" = 1
 grep -q "^IMAGE=$TEST_DIGEST$" "$app/.deploy/active.env"
 expect_log 'docker update --restart=no legacy-scheduler'
-expect_log 'docker stop --time 360 legacy-horizon'
+expect_log 'docker stop --time 120 legacy-horizon'
 expect_log 'up -d --no-recreate --wait --wait-timeout 300 redis redis-cache'
 # The unprivileged image gets the shared GeoIP volume after the old roles stop.
 expect_log "docker run --rm --network none --user 0:0 --entrypoint chown -v brevity_geoip_data:/geoip $TEST_DIGEST -R 1000:1000 /geoip"
-test "$(grep -n 'entrypoint chown' "$TEST_LOG" | cut -d: -f1)" -gt "$(grep -n 'docker stop --time 360 legacy-horizon' "$TEST_LOG" | cut -d: -f1)"
+test "$(grep -n 'entrypoint chown' "$TEST_LOG" | cut -d: -f1)" -gt "$(grep -n 'docker stop --time 120 legacy-horizon' "$TEST_LOG" | cut -d: -f1)"
 expect_log 'http://127.0.0.1:8080/login'
 refuse_log 'host curl'
 refuse_log 'down'
@@ -170,7 +170,7 @@ test "$(cat "$app/caddy/conf/Caddyfile")" = "$(cat "$app/Caddyfile")"
 (export TEST_MIGRATE_FAIL=1; expect_failure)
 test "$(route)" = 'import brevity_generation brevity-web-1:8000 1'
 test "$(active)" = 1
-expect_log 'docker stop --time 360 brevity-gen-1-scheduler'
+expect_log 'docker stop --time 120 brevity-gen-1-scheduler'
 expect_log 'docker start brevity-gen-1-scheduler'
 expect_log 'docker start brevity-gen-1-horizon'
 expect_log 'compose -p brevity-gen-2 down'

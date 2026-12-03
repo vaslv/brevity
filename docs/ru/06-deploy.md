@@ -30,7 +30,7 @@ Caddy приложения — веб-сервер перед FrankenPHP и пе
    пересоздания, запускает Caddy, если он не работает, применяет
    изменённый `Caddyfile` через `caddy validate` и `caddy reload`.
 3. Останавливает планировщик и Horizon активного поколения (Horizon
-   дорабатывает текущие задачи, до 360 с), затем передаёт том
+   дорабатывает текущие задачи, до 120 с), затем передаёт том
    `brevity_geoip_data` пользователю нового образа.
 4. Выполняет `migrate --force` и `domains:sync` из нового образа.
 5. Запускает новый web и ждёт его health-check.
@@ -368,7 +368,7 @@ COMMIT;
    `import brevity_maintenance` в `caddy/conf/upstream.caddy` и выполнить
    `docker exec <контейнер caddy> caddy reload --config /etc/caddy/conf/Caddyfile --adapter caddyfile`.
 2. Удалить живое поколение (Horizon дорабатывает начатые задачи):
-   `docker compose -p brevity-gen-<N> down --timeout 360`.
+   `docker compose -p brevity-gen-<N> down --timeout 120`.
 3. Удалить Redis и сеть (очередь остаётся на томе `brevity_redis_data`):
    `docker compose -p brevity --env-file .env -f docker-compose.production.yml rm -sf redis redis-cache`,
    затем `docker network rm brevity_proxy`.
