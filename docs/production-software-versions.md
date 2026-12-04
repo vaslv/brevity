@@ -17,19 +17,21 @@ running services. Update this file after every check and every update
 | Redis (queues and cache) | 8.4.2 | 2026-12-01 | `redis-server --version` in the containers |
 | PostgreSQL (on the host) | 18.6 | 2026-12-01 | `SELECT version()` |
 
-## Last update check: 2026-12-01
+## Last update check: 2026-12-04
 
 | Service | Available | Decision |
 |---|---|---|
-| FrankenPHP / PHP | 1.14.0 / 8.4.28 | Update in a separate release |
-| Redis | 8.4.8 (same minor) | Update in a separate release; applied by `sh deploy-host.sh entrance` |
-| Laravel and other Composer packages | patch and minor releases (Laravel 13.44.1, Octane 2.26.0, Horizon 5.52.0, Sanctum 4.5.0) | Update in a separate release |
+| FrankenPHP / PHP | 1.14.1 / 8.6.0 | PHP 8.5.13 with FrankenPHP 1.14.1 in the next release. PHP 8.6 is postponed: phpredis has only a release candidate (6.4.0RC2) that builds on it; revisit when phpredis 6.4.0 is stable |
+| Redis | 8.12.0 | Updated in the repository (production and Sail); applied on production by `sh deploy-host.sh entrance` after the release |
+| Composer packages | Laravel 13.45.0, Octane 2.26.0, Horizon 5.52.0, Sanctum 4.5.0, Filament 5.12.4 and others | Updated in the repository; ship in the next release |
+| npm packages | minor and patch releases (Vite 8.4.1, Tailwind CSS 4.3.5) | Updated in the repository; ship in the next release |
+| Node (asset build) | 26.14.0 (LTS) | Updated from 22 in the image, Sail and CI |
+| GitHub Actions | checkout 7.0.1, setup-node 7.2.0, login-action 4.8.0 | Updated |
 | Caddy (application and host) | none newer than 2.11.9 | — |
-| PostgreSQL | none newer than 18.6 in the distribution | — |
+| PostgreSQL | 18.7 upstream, not yet in the distribution; 19.0 | Sail and CI on 18.7; production follows when the distribution ships it. 19 is a major upgrade of the host database: separate task |
+| Docker Engine on the host | 29.10.1, Compose 5.8.1 | Host update with the next maintenance window (restarts the containers) |
 
-## Last vulnerability check: 2026-12-01
+## Last vulnerability check: 2026-12-04
 
-- `composer audit --locked`: 25 advisories in Filament 5.10.3, Symfony 8.1,
-  `league/csv` 9.28. Fixed by release 1.14.1 (Filament 5.12.3, Symfony 8.2,
-  `league/csv` 9.30.1); after it, no advisories.
+- `composer audit --locked`: no advisories.
 - `npm audit`: no vulnerabilities.
