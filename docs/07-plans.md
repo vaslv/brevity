@@ -453,8 +453,8 @@ login, failed login and logout with IP and user agent.
 **B7. Octane in Sail.** Serve the application with Octane on
 FrankenPHP and `--watch` through `SUPERVISOR_PHP_COMMAND`. Blocked: the
 static FrankenPHP binary that `octane:install` downloads embeds the
-newest PHP (8.6 with FrankenPHP 1.14.0), and no release ships a PHP 8.4
-build, while production runs PHP 8.4. Options: run the `laravel.test`
+newest PHP (8.6 with FrankenPHP 1.14.1), while production runs PHP 8.5:
+phpredis has no stable release for PHP 8.6 yet. Options: run the `laravel.test`
 service from the production base image, or wait until production moves
 to the PHP of the static binary.
 

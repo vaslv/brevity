@@ -419,8 +419,8 @@ Filament-штатно, по запросу); углублённый health-check
 **B7. Octane в Sail.** Обслуживать приложение через Octane на
 FrankenPHP с `--watch` через `SUPERVISOR_PHP_COMMAND`. Заблокировано:
 статический бинарь FrankenPHP, который скачивает `octane:install`,
-содержит новейший PHP (8.6 у FrankenPHP 1.14.0), сборок с PHP 8.4 в
-релизах нет, а production работает на PHP 8.4. Варианты: запускать
+содержит новейший PHP (8.6 у FrankenPHP 1.14.1), а production работает
+на PHP 8.5: у phpredis ещё нет стабильного релиза для PHP 8.6. Варианты: запускать
 сервис `laravel.test` из базового образа production или дождаться
 перехода production на PHP статического бинаря.
 

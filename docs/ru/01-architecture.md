@@ -2,7 +2,7 @@
 
 ## Стек
 
-- PHP 8.4, Laravel 13
+- PHP 8.5, Laravel 13
 - PostgreSQL (jsonb для `callback_data`, `Condition.data`, `Callback.response_body`)
 - Filament 5 (админка)
 - Laravel Sanctum (API-аутентификация через personal access tokens)

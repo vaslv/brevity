@@ -49,7 +49,7 @@ Runs automatically in CI; run it locally before committing.
 
 Conventions (from `AGENTS.md` / Laravel Boost):
 
-- PHP 8.4; constructor property promotion everywhere.
+- PHP 8.5; constructor property promotion everywhere.
 - Explicit return and parameter types on every public method.
 - Tests instead of tinker scripts.
 - Don't invent directory structure; mirror the neighbors.

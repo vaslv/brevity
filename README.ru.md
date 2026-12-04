@@ -31,7 +31,7 @@ Self-hosted сокращатель ссылок: маршрутизация по
 
 ## Стек
 
-PHP 8.4, Laravel 13, PostgreSQL, Filament 5, Horizon, Octane
+PHP 8.5, Laravel 13, PostgreSQL, Filament 5, Horizon, Octane
 (FrankenPHP), Redis. Локальная разработка — Laravel Sail.
 
 ## Быстрый старт

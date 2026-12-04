@@ -2,7 +2,7 @@
 
 ## Stack
 
-- PHP 8.4, Laravel 13
+- PHP 8.5, Laravel 13
 - PostgreSQL (jsonb for `callback_data`, `Condition.data`, `Callback.response_body`)
 - Filament 5 (admin panel)
 - Laravel Sanctum (API authentication via personal access tokens)

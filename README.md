@@ -30,7 +30,7 @@ outgoing callbacks and multi-domain support.
 
 ## Stack
 
-PHP 8.4, Laravel 13, PostgreSQL, Filament 5, Horizon, Octane
+PHP 8.5, Laravel 13, PostgreSQL, Filament 5, Horizon, Octane
 (FrankenPHP), Redis. Local development runs on Laravel Sail.
 
 ## Quick start

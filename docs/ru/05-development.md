@@ -49,7 +49,7 @@ vendor/bin/sail bin pint --dirty --format agent
 
 Соглашения (из `AGENTS.md` / Laravel Boost):
 
-- PHP 8.4; constructor property promotion везде.
+- PHP 8.5; constructor property promotion везде.
 - Явные типы возврата и параметров на каждом публичном методе.
 - Тесты вместо tinker-скриптов.
 - Не выдумывай структуру каталогов; зеркаль соседей.
