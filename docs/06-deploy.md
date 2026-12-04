@@ -76,8 +76,8 @@ installation user `brevity`, mode `700`) holds:
 | `caddy/data/`, `caddy/config/` | Caddy data: ACME account and certificates. Owner UID `65532`, mode `0700`, created once by root. Back up `caddy/data` in the public mode |
 
 Docker objects: volumes `brevity_redis_data`, `brevity_geoip_data` (the
-MaxMind database shared by every generation) and `brevity_pgsql_data`
-(bundled database); networks `brevity_proxy` (the roles, Redis and a
+MaxMind database shared by every generation) and `brevity_pgsql19_data`
+(bundled database, named after the PostgreSQL major); networks `brevity_proxy` (the roles, Redis and a
 bundled PostgreSQL) and `brevity-apps` (Caddy and the web role), both with
 a fixed subnet.
 
@@ -228,7 +228,7 @@ visitor reaches Caddy from one bridge address.
 4. Choose **one** PostgreSQL setup:
    - **Bundled:** `BREVITY_DATABASE=bundled`, `DB_HOST=pgsql`,
      `DB_PORT=5432`, `DB_DATABASE`, `DB_USERNAME` and a nonempty
-     `DB_PASSWORD`. Data persists in `brevity_pgsql_data`; the port is not
+     `DB_PASSWORD`. Data persists in `brevity_pgsql19_data`; the port is not
      exposed. Editing `.env` does not change the password of an
      initialized database.
    - **External:** `BREVITY_DATABASE=external` and a reachable `DB_HOST`,
@@ -397,6 +397,41 @@ the window. In the window, as the installation user:
 5. Copy the files of 1.14.0 and deploy it: the deploy creates the network,
    starts Redis on it, migrates, starts the new generation and switches Caddy from
    maintenance to it.
+
+## Upgrading the bundled PostgreSQL
+
+Applies to `BREVITY_DATABASE=bundled` only. A new PostgreSQL major
+cannot read the data of the previous one, so the bundled database keeps
+its data on a volume named after the major (`brevity_pgsql19_data` for
+PostgreSQL 19; PostgreSQL 17 used `brevity_pgsql_data`) and moves to a new
+major by dump and restore. A deploy never recreates a running database:
+it keeps the old one and reports the changed definition. In a window, as
+the installation user, before copying the files of the new release:
+
+1. Put Caddy into maintenance and remove the live generation (steps 1–2
+   of "Upgrading to 1.14.0").
+2. Dump the database and remove its container (the old volume stays):
+
+   ```bash
+   docker compose -p brevity --env-file .env -f docker-compose.production.yml -f docker-compose.db.yml exec -T pgsql sh -c 'pg_dump -Fc -U "$POSTGRES_USER" "$POSTGRES_DB"' > pgsql-before-upgrade.dump
+   docker compose -p brevity --env-file .env -f docker-compose.production.yml -f docker-compose.db.yml rm -sf pgsql
+   ```
+
+3. Copy the files of the new release, start the new database on its
+   empty volume and restore the dump into it:
+
+   ```bash
+   docker compose -p brevity --env-file .env -f docker-compose.production.yml -f docker-compose.db.yml up -d --wait pgsql
+   docker compose -p brevity --env-file .env -f docker-compose.production.yml -f docker-compose.db.yml exec -T pgsql sh -c 'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --no-owner --exit-on-error' < pgsql-before-upgrade.dump
+   ```
+
+4. Deploy the release: it migrates, starts the new generation and switches
+   Caddy from maintenance to it.
+
+Once the installation works, delete the dump and the old volume
+(`docker volume rm brevity_pgsql_data`). If the restore fails, remove the
+new container and volume, copy back the files of the previous release
+and deploy it: the old volume is untouched.
 
 ## Outstanding post-deploy steps (development stages 1–4)
 

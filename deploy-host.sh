@@ -266,6 +266,10 @@ prepare_entrance() {
     fi
     if test "$database" = bundled; then
         stable up -d --no-recreate --wait --wait-timeout "$wait_timeout" pgsql
+        # Recreating it would start an empty database on a new volume; the data moves by hand.
+        if definition_changed pgsql; then
+            echo "The bundled PostgreSQL service definition changed; the running one is kept. Upgrade it in a window (docs/06-deploy.md)." >&2
+        fi
     fi
     if caddy=$(caddy_container); then
         if ! cmp -s Caddyfile "$conf/Caddyfile"; then

@@ -76,7 +76,8 @@ Caddy приложения — веб-сервер перед FrankenPHP и пе
 | `caddy/data/`, `caddy/config/` | Данные Caddy: ACME-аккаунт и сертификаты. Владелец UID `65532`, права `0700`, создаёт root один раз. В режиме public `caddy/data` входит в бэкап |
 
 Объекты Docker: тома `brevity_redis_data`, `brevity_geoip_data` (база
-MaxMind, общая для всех поколений) и `brevity_pgsql_data` (встроенная БД);
+MaxMind, общая для всех поколений) и `brevity_pgsql19_data` (встроенная БД,
+в имени — мажорная версия PostgreSQL);
 сети `brevity_proxy` (роли, Redis и встроенный PostgreSQL) и
 `brevity-apps` (Caddy и web), обе с закреплённой подсетью.
 
@@ -221,7 +222,7 @@ GitHub Actions публикует `ghcr.io/vaslv/brevity` для `linux/amd64`. 
 4. Выбрать **один** вариант PostgreSQL:
    - **Встроенный:** `BREVITY_DATABASE=bundled`, `DB_HOST=pgsql`,
      `DB_PORT=5432`, `DB_DATABASE`, `DB_USERNAME` и непустой
-     `DB_PASSWORD`. Данные — в `brevity_pgsql_data`, порт наружу не
+     `DB_PASSWORD`. Данные — в `brevity_pgsql19_data`, порт наружу не
      публикуется. Изменение `.env` не меняет пароль уже
      инициализированной базы.
    - **Внешний:** `BREVITY_DATABASE=external` и доступные `DB_HOST`,
@@ -389,6 +390,41 @@ COMMIT;
 5. Скопировать файлы 1.14.0 и выкатить его: деплой создаёт сеть, запускает
    в ней Redis, мигрирует, запускает новое поколение и переключает Caddy с
    обслуживания на него.
+
+## Обновление встроенного PostgreSQL
+
+Только для `BREVITY_DATABASE=bundled`. Новая мажорная версия PostgreSQL
+не читает данные предыдущей, поэтому встроенная база хранит данные на
+томе с мажорной версией в имени (`brevity_pgsql19_data` для PostgreSQL 19;
+PostgreSQL 17 использовал `brevity_pgsql_data`) и переходит на новую
+версию через дамп и восстановление. Деплой не пересоздаёт работающую базу:
+оставляет старую и сообщает об изменённом определении. В окне, от
+пользователя установки, до копирования файлов нового релиза:
+
+1. Перевести Caddy в обслуживание и удалить живое поколение (шаги 1–2
+   раздела «Переход на 1.14.0»).
+2. Снять дамп и удалить контейнер базы (старый том остаётся):
+
+   ```bash
+   docker compose -p brevity --env-file .env -f docker-compose.production.yml -f docker-compose.db.yml exec -T pgsql sh -c 'pg_dump -Fc -U "$POSTGRES_USER" "$POSTGRES_DB"' > pgsql-before-upgrade.dump
+   docker compose -p brevity --env-file .env -f docker-compose.production.yml -f docker-compose.db.yml rm -sf pgsql
+   ```
+
+3. Скопировать файлы нового релиза, запустить новую базу на пустом томе и
+   восстановить в неё дамп:
+
+   ```bash
+   docker compose -p brevity --env-file .env -f docker-compose.production.yml -f docker-compose.db.yml up -d --wait pgsql
+   docker compose -p brevity --env-file .env -f docker-compose.production.yml -f docker-compose.db.yml exec -T pgsql sh -c 'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --no-owner --exit-on-error' < pgsql-before-upgrade.dump
+   ```
+
+4. Задеплоить релиз: он мигрирует, запускает новое поколение и
+   переключает Caddy с обслуживания на него.
+
+Когда установка работает, удалить дамп и старый том
+(`docker volume rm brevity_pgsql_data`). Если восстановление не удалось,
+удалить новый контейнер и том, вернуть файлы прежнего релиза и
+задеплоить его: старый том не тронут.
 
 ## Незакрытые пост-деплой шаги (этапы развития 1–4)
 

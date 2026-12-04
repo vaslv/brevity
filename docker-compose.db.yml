@@ -1,10 +1,12 @@
 # Stable overlay for a bundled PostgreSQL (BREVITY_DATABASE=bundled): the database lives in
 # the stable project next to Redis and survives releases. Data is on the named volume
-# brevity_pgsql_data; generations reach it at DB_HOST=pgsql over the brevity_proxy network.
+# brevity_pgsql19_data; generations reach it at DB_HOST=pgsql over the brevity_proxy network.
 services:
   pgsql:
     # The entrypoint initialises and chowns the data directory as root, so the container keeps
     # the default capabilities; it is reachable only on the brevity_proxy network.
+    # A new major cannot read the data of the previous one: the volume is named after the major,
+    # and the data moves by dump and restore (docs/06-deploy.md).
     image: postgres:19.0-alpine@sha256:cac45fb483caee3668946088a1c0532db89d5285c28dbfeac889b4068296e06f
     restart: unless-stopped
     mem_limit: 1g
@@ -22,7 +24,8 @@ services:
       POSTGRES_USER: "${DB_USERNAME:?set DB_USERNAME}"
       POSTGRES_PASSWORD: "${DB_PASSWORD:?set DB_PASSWORD}"
     volumes:
-      - pgsql_data:/var/lib/postgresql/data
+      # PostgreSQL 18+ images keep the data in a versioned subdirectory of this path.
+      - pgsql19_data:/var/lib/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
       interval: 10s
@@ -32,4 +35,4 @@ services:
       - proxy
 
 volumes:
-  pgsql_data:
+  pgsql19_data:
