@@ -5,7 +5,7 @@
 # runtime image must carry public/build — .dockerignore keeps any local build
 # out of the context, and the panel dashboard loads a @vite entry at runtime.
 # Pinned tag + manifest-list digest, same convention as the base image below.
-FROM node:22-alpine@sha256:16e22a550f3863206a3f701448c45f7912c6896a62de43add43bb9c86130c3e2 AS assets
+FROM node:26.14.0-alpine@sha256:0b8e30cad39525bc7475b098af04fae90f37a981945a51bc129288087ec9129f AS assets
 
 WORKDIR /app
 
