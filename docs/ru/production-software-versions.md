@@ -6,15 +6,15 @@
 
 | Сервис | Версия | Проверено | Как |
 |---|---|---|---|
-| Образ приложения | 1.14.2 (`ghcr.io/vaslv/brevity@sha256:9a687328…`) | 2026-12-02 | `.deploy/active.env` |
-| PHP | 8.4.27 | 2026-12-01 | `php -r 'echo PHP_VERSION;'` в роли web |
-| FrankenPHP | 1.13.2 (внутри Caddy 2.11.7) | 2026-12-01 | `frankenphp version` в роли web |
-| Laravel | 13.43.0 | 2026-12-01 | `php artisan --version` |
-| Filament | 5.12.3 | 2026-12-01 | `composer.lock` тега |
-| Octane, Horizon, Sanctum | 2.22.0, 5.50.1, 4.3.3 | 2026-12-01 | `composer.lock` тега |
+| Образ приложения | 1.16.0 (`ghcr.io/vaslv/brevity@sha256:71278548…`) | 2026-12-04 | `.deploy/active.env` |
+| PHP | 8.5.13 | 2026-12-04 | `php -r 'echo PHP_VERSION;'` в роли web |
+| FrankenPHP | 1.14.1 | 2026-12-04 | `frankenphp version` в роли web |
+| Laravel | 13.45.0 | 2026-12-04 | `php artisan --version` |
+| Filament | 5.12.4 | 2026-12-04 | `composer.lock` тега |
+| Octane, Horizon, Sanctum | 2.26.0, 5.52.0, 4.5.0 | 2026-12-04 | `composer.lock` тега |
 | Caddy приложения | 2.11.9 | 2026-12-01 | `caddy version` в контейнере |
 | Веб-сервер хоста (Caddy) | 2.11.9 | 2026-12-01 | `caddy version` на хосте |
-| Redis (очереди и кэш) | 8.4.2 | 2026-12-01 | `redis-server --version` в контейнерах |
+| Redis (очереди и кэш) | 8.12.0 | 2026-12-04 | `redis-server --version` в контейнерах |
 | PostgreSQL (на хосте) | 19.0 (пакеты PGDG) | 2026-12-04 | `SELECT version()` |
 
 ## Последняя проверка обновлений: 2026-12-04
