@@ -5,7 +5,7 @@ services:
   pgsql:
     # The entrypoint initialises and chowns the data directory as root, so the container keeps
     # the default capabilities; it is reachable only on the brevity_proxy network.
-    image: postgres:17.12-alpine@sha256:f9cf3e1f0066f0eb0c48707d864f0ac5941e9ff454a072077d97a4d278d07d73
+    image: postgres:19.0-alpine@sha256:cac45fb483caee3668946088a1c0532db89d5285c28dbfeac889b4068296e06f
     restart: unless-stopped
     mem_limit: 1g
     cpus: 1.0
