@@ -448,13 +448,6 @@ login, failed login and logout with IP and user agent.
 - Tests: successful login, failed login with an existing and with an
   unknown e-mail, logout — each leaves a record.
 
-**A10. Time-zone-aware timestamps in framework tables.** New migration
-converting `users`, `password_reset_tokens`, `personal_access_tokens`
-and `failed_jobs` timestamp columns to `timestamptz` (state explicitly in
-which zone the stored values are interpreted — look at how the earlier
-`timestamptz` migrations in `database/migrations` handled it). Check on a disposable database: `migrate` and
-`migrate:rollback`.
-
 ### B. CI and quality tooling
 
 **B7. Octane in Sail.** Serve the application with Octane on
