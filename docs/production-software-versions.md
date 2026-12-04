@@ -15,7 +15,7 @@ running services. Update this file after every check and every update
 | Application Caddy | 2.11.9 | 2026-12-01 | `caddy version` in the container |
 | Host web server (Caddy) | 2.11.9 | 2026-12-01 | `caddy version` on the host |
 | Redis (queues and cache) | 8.4.2 | 2026-12-01 | `redis-server --version` in the containers |
-| PostgreSQL (on the host) | 18.6 | 2026-12-01 | `SELECT version()` |
+| PostgreSQL (on the host) | 19.0 (PGDG packages) | 2026-12-04 | `SELECT version()` |
 
 ## Last update check: 2026-12-04
 
@@ -28,7 +28,7 @@ running services. Update this file after every check and every update
 | Node (asset build) | 26.14.0 (LTS) | Updated from 22 in the image, Sail and CI |
 | GitHub Actions | checkout 7.0.1, setup-node 7.2.0, login-action 4.8.0 | Updated |
 | Caddy (application and host) | none newer than 2.11.9 | — |
-| PostgreSQL | 18.7 upstream, not yet in the distribution; 19.0 | Sail and CI on 18.7; production follows when the distribution ships it. 19 is a major upgrade of the host database: separate task |
+| PostgreSQL | 19.0 | Updated 2026-12-04 with `pg_upgradecluster --link` from the PGDG repository; Sail and CI on 19.0 |
 | Docker Engine on the host | 29.10.1, Compose 5.8.1 | Host update with the next maintenance window (restarts the containers) |
 
 ## Last vulnerability check: 2026-12-04
