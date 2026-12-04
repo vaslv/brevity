@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Models\Service;
 use App\Policies\PersonalAccessTokenPolicy;
 use App\Policies\SettingPolicy;
 use App\Services\Links\Clicks\BotDetector;
@@ -79,13 +80,14 @@ class AppServiceProvider extends ServiceProvider
 
         // Storage-amplification protection for the authenticated create-link API:
         // each call can persist a link plus up to 50 rules and condition/url rows,
-        // so cap it per owning service (the token's tokenable).
+        // so cap it per owning service (the token's tokenable). A service may
+        // set its own budget; the rest get the default.
         RateLimiter::for('api-links', function (Request $request) {
             $service = $request->user();
 
-            return Limit::perMinute(120)->by(
-                $service ? 'service:'.$service->id : 'ip:'.$request->ip()
-            );
+            return $service instanceof Service
+                ? Limit::perMinute($service->writeLimitPerMinute())->by('service:'.$service->id)
+                : Limit::perMinute(Service::DEFAULT_WRITE_LIMIT_PER_MINUTE)->by('ip:'.$request->ip());
         });
 
         // Read-only catalog endpoints (domains, domain groups): cheap, but still

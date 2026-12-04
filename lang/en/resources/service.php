@@ -9,6 +9,8 @@ return [
         'name' => 'Name',
         'callback_url' => 'Callback URL',
         'callback_url_help' => 'POST endpoint to notify after each click. Leave empty to disable callbacks for this service.',
+        'write_limit_per_minute' => 'API write limit per minute',
+        'write_limit_per_minute_help' => 'Link creations and updates per minute for this service. Leave empty for the default (:default).',
         'created_at' => 'Created at',
     ],
 

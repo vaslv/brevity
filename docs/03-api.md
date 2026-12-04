@@ -633,7 +633,10 @@ with `404` (see §2); for `/api/v1/*` paths — in the same
 ## 12. Request limits
 
 There are two independent counters, each — **120 requests per minute
-per service** (per the token's owning service, not per IP):
+per service** (per the token's owning service, not per IP). The
+administrator can raise the write budget of a service (the service's
+"API write limit per minute"); the `X-RateLimit-Limit` header shows the
+limit in force:
 
 - the **write budget** — `POST /api/v1/links` and
   `PATCH /api/v1/links/{code}` (updates share the counter with
@@ -866,4 +869,4 @@ An invalid `time_before` (the required field is missing) — expect
 - [ ] `401/403/422/429` are handled.
 - [ ] For callbacks: the service has `callback_url` set, the links have
       `callback_data`.
-- [ ] The 120 requests/min per-service limit is accounted for.
+- [ ] The per-service limit (120 requests/min unless raised; see `X-RateLimit-Limit`) is accounted for.

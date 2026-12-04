@@ -21,6 +21,12 @@ class Service extends Model
     use HasManyClicks;
     use HasManyLinks;
 
+    /**
+     * API write budget (link creation and updates) per minute when the service
+     * sets none.
+     */
+    public const DEFAULT_WRITE_LIMIT_PER_MINUTE = 120;
+
     public const UPDATED_AT = null;
 
     public $timestamps = false;
@@ -28,5 +34,21 @@ class Service extends Model
     protected $fillable = [
         'name',
         'callback_url',
+        'write_limit_per_minute',
     ];
+
+    public function writeLimitPerMinute(): int
+    {
+        return $this->write_limit_per_minute ?? self::DEFAULT_WRITE_LIMIT_PER_MINUTE;
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'write_limit_per_minute' => 'integer',
+        ];
+    }
 }
