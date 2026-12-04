@@ -443,7 +443,7 @@ FrankenPHP с `--watch` через `SUPERVISOR_PHP_COMMAND`. Заблокиро�
 - Проверка: собрать локально, запустить контейнер, `/up` отвечает,
   `id` показывает UID, Horizon и планировщик стартуют.
 
-**C2. `docker-compose.production.yml`. Сделано в репозитории
+**C2. `compose.production.yaml`. Сделано в репозитории
 (2026-11-30).** Встроенный PostgreSQL сохраняет capabilities: его
 точке входа нужен root. Релиз не пересоздаёт работающий Redis; новое
 описание применяется командой `sh deploy-host.sh entrance`.
@@ -461,7 +461,7 @@ FrankenPHP с `--watch` через `SUPERVISOR_PHP_COMMAND`. Заблокиро�
 **C3. Caddy и релизы без простоя. Сделано в репозитории
 (2026-11-26) и на production.** Caddy приложения
 (`Caddyfile`, профили `public` и `behind-host` в
-`docker-compose.production.yml`) — веб-сервер перед FrankenPHP и
+`compose.production.yaml`) — веб-сервер перед FrankenPHP и
 переключатель поколений; `deploy-host.sh` выкатывает каждый образ
 поколением `brevity-gen-<N>` (см. `docs/06-deploy.md`, «Как проходит
 релиз»). Проверки: `sh tests/deployment-host.sh` (CI),

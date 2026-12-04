@@ -49,14 +49,14 @@ load_settings() {
     esac
     database=$(env_value BREVITY_DATABASE)
     database=${database:-external}
-    stable_files='-f docker-compose.production.yml'
-    generation_files='-f docker-compose.generation.yml'
+    stable_files='-f compose.production.yaml'
+    generation_files='-f compose.generation.yaml'
     database_network=
     case "$database" in
         external) ;;
-        bundled) stable_files="$stable_files -f docker-compose.db.yml" ;;
+        bundled) stable_files="$stable_files -f compose.db.yaml" ;;
         host)
-            generation_files="$generation_files -f docker-compose.host.yml"
+            generation_files="$generation_files -f compose.host.yaml"
             database_network=$(env_value DATABASE_NETWORK)
             test -n "$database_network" || fail 'Set DATABASE_NETWORK for BREVITY_DATABASE=host.'
             ;;

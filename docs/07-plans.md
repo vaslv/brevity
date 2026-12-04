@@ -477,7 +477,7 @@ release.
 - Verify: build locally, run the container, `/up` answers, `id` shows
   the UID, Horizon and the scheduler start.
 
-**C2. `docker-compose.production.yml`. Done in the repository
+**C2. `compose.production.yaml`. Done in the repository
 (2026-11-30).** The bundled PostgreSQL keeps its capabilities: its
 entrypoint needs root. A release does not recreate a running Redis;
 the new definition applies with `sh deploy-host.sh entrance`.
@@ -495,7 +495,7 @@ three overlays and a local smoke run.
 **C3. Caddy and releases without downtime. Done in the repository
 (2026-11-26) and in production.** The application
 Caddy (`Caddyfile`, `public` and `behind-host` profiles in
-`docker-compose.production.yml`) is the web server in front of
+`compose.production.yaml`) is the web server in front of
 FrankenPHP and switches generations; `deploy-host.sh` releases every
 image as a generation `brevity-gen-<N>` (see `docs/06-deploy.md`,
 "How a release works"). Checks: `sh tests/deployment-host.sh` (CI),

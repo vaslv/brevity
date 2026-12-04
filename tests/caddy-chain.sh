@@ -1,14 +1,14 @@
 #!/bin/sh
 # Chain test: client -> application Caddy -> echo backend, built from the production service
-# definition (docker-compose.production.yml) and the Caddyfile of the repository. Only the
+# definition (compose.production.yaml) and the Caddyfile of the repository. Only the
 # ACME issuer (tls internal), the published ports and the network are replaced.
 # Run after every change of the Caddyfile, the Caddy service or proxy trust:
 #   sh tests/caddy-chain.sh
 # Needs Docker with Compose v2. CHAIN_SUBNET_PREFIX picks a free /24 (default 192.168.251).
 set -eu
 repo=$(CDPATH='' cd -- "$(dirname "$0")/.." && pwd)
-image=$(sed -n 's/^  image: \(caddy:.*\)$/\1/p' "$repo/docker-compose.production.yml" | head -n 1)
-test -n "$image" || { echo 'No Caddy image in docker-compose.production.yml.' >&2; exit 1; }
+image=$(sed -n 's/^  image: \(caddy:.*\)$/\1/p' "$repo/compose.production.yaml" | head -n 1)
+test -n "$image" || { echo 'No Caddy image in compose.production.yaml.' >&2; exit 1; }
 prefix=${CHAIN_SUBNET_PREFIX:-192.168.251}
 id=$$
 project="brevity-chain-$id"
@@ -22,7 +22,7 @@ compose() {
     BREVITY_APPS_SUBNET="$prefix.0/24" CADDY_SITE_ADDRESSES='brevity.test, lnk1.test' \
         ACME_EMAIL=chain@example.com CADDY_TRUSTED_PROXY="$proxy_ip" TLS_MAX=tls1.3 \
         docker compose -p "$project" --project-directory "$work" --env-file /dev/null \
-        -f "$repo/docker-compose.production.yml" -f "$work/override.yml" "$@"
+        -f "$repo/compose.production.yaml" -f "$work/override.yml" "$@"
 }
 
 teardown() {

@@ -1,5 +1,5 @@
 # Stable part of a production installation: the application Caddy and Redis. They outlive
-# releases; web, Horizon and the scheduler run as generations (docker-compose.generation.yml).
+# releases; web, Horizon and the scheduler run as generations (compose.generation.yaml).
 # Manage it only through deploy-host.sh, which derives CADDY_SITE_ADDRESSES and the profile.
 #
 # The project name is fixed so it does not depend on the deploy directory. Named volumes and

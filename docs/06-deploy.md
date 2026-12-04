@@ -6,13 +6,13 @@ Operational facts that cannot be derived from the code.
 
 A production installation has two kinds of Compose projects:
 
-- **Stable project `brevity`** (`docker-compose.production.yml`): the
+- **Stable project `brevity`** (`compose.production.yaml`): the
   application Caddy, two Redis instances and, with
-  `BREVITY_DATABASE=bundled`, PostgreSQL (`docker-compose.db.yml`). They
+  `BREVITY_DATABASE=bundled`, PostgreSQL (`compose.db.yaml`). They
   outlive releases. `redis` holds queues, Horizon, sessions and cache
   locks (`noeviction`, persisted); `redis-cache` holds the cache only
   (`allkeys-lru`, nothing on disk).
-- **Generation `brevity-gen-<N>`** (`docker-compose.generation.yml`): web
+- **Generation `brevity-gen-<N>`** (`compose.generation.yaml`): web
   (Octane on FrankenPHP), Horizon and the scheduler of one image digest.
   Every release starts a new generation next to the live one. The roles
   run as UID 1000 without capabilities (`cap_drop: [ALL]`,
@@ -69,7 +69,7 @@ installation user `brevity`, mode `700`) holds:
 
 | Path | Content |
 |---|---|
-| `docker-compose.*.yml`, `Caddyfile`, `deploy-host.sh` | Copied from the release tag on every release |
+| `compose.*.yaml`, `Caddyfile`, `deploy-host.sh` | Copied from the release tag on every release |
 | `.env` | Settings and secrets of the installation, mode `600` |
 | `.deploy/` | Lock, generation counter, `active.env`, `previous.env`, the `database-ready` marker |
 | `caddy/conf/` | `Caddyfile` and `upstream.caddy`, written by `deploy-host.sh` (`0755` / `0644`) |
@@ -202,8 +202,8 @@ ports 80/443 and DNS A records of every served name pointing at it; do not
 publish AAAA records while Docker networks are IPv4 only, or every IPv6
 visitor reaches Caddy from one bridge address.
 
-1. Copy `docker-compose.production.yml`, `docker-compose.generation.yml`,
-   `docker-compose.db.yml`, `docker-compose.host.yml`, `Caddyfile`,
+1. Copy `compose.production.yaml`, `compose.generation.yaml`,
+   `compose.db.yaml`, `compose.host.yaml`, `Caddyfile`,
    `deploy-host.sh` and `.env.production.example` of a release tag into a
    dedicated directory. Run `cp .env.production.example .env` and
    `chmod 600 .env`. Preserve the existing `.env` and keys when upgrading.
@@ -290,8 +290,8 @@ Production is updated by hand on the server, as the installation user
 by root break the next deploy.
 
 1. Copy the deployment files of the release tag into `/srv/brevity`:
-   `docker-compose.production.yml`, `docker-compose.generation.yml`,
-   `docker-compose.db.yml`, `docker-compose.host.yml`, `Caddyfile` and
+   `compose.production.yaml`, `compose.generation.yaml`,
+   `compose.db.yaml`, `compose.host.yaml`, `Caddyfile` and
    `deploy-host.sh` (for example
    `git archive <tag> <files> | ssh brevity@<host> tar -x -C /srv/brevity`).
 2. Run the deploy detached, so a dropped SSH session does not stop it:
@@ -301,6 +301,10 @@ by root break the next deploy.
 
 After a deploy that changes the version of a service, update
 `docs/production-software-versions.md`.
+
+Releases after 1.16.0 name the Compose files `compose*.yaml`. After the
+first deploy of such a release, delete the old `docker-compose*.yml` from
+`/srv/brevity`: nothing reads them any more.
 
 Never run `docker compose down -v` on the stable project: it deletes the
 persistent volumes.
@@ -391,7 +395,7 @@ the window. In the window, as the installation user:
 2. Remove the live generation (Horizon finishes its running jobs):
    `docker compose -p brevity-gen-<N> down --timeout 120`.
 3. Remove Redis and the network (the queue stays on the `brevity_redis_data`
-   volume): `docker compose -p brevity --env-file .env -f docker-compose.production.yml rm -sf redis redis-cache`,
+   volume): `docker compose -p brevity --env-file .env -f compose.production.yaml rm -sf redis redis-cache`,
    then `docker network rm brevity_proxy`.
 4. Correct the timestamps, if needed (above).
 5. Copy the files of 1.14.0 and deploy it: the deploy creates the network,
@@ -413,16 +417,16 @@ the installation user, before copying the files of the new release:
 2. Dump the database and remove its container (the old volume stays):
 
    ```bash
-   docker compose -p brevity --env-file .env -f docker-compose.production.yml -f docker-compose.db.yml exec -T pgsql sh -c 'pg_dump -Fc -U "$POSTGRES_USER" "$POSTGRES_DB"' > pgsql-before-upgrade.dump
-   docker compose -p brevity --env-file .env -f docker-compose.production.yml -f docker-compose.db.yml rm -sf pgsql
+   docker compose -p brevity --env-file .env -f compose.production.yaml -f compose.db.yaml exec -T pgsql sh -c 'pg_dump -Fc -U "$POSTGRES_USER" "$POSTGRES_DB"' > pgsql-before-upgrade.dump
+   docker compose -p brevity --env-file .env -f compose.production.yaml -f compose.db.yaml rm -sf pgsql
    ```
 
 3. Copy the files of the new release, start the new database on its
    empty volume and restore the dump into it:
 
    ```bash
-   docker compose -p brevity --env-file .env -f docker-compose.production.yml -f docker-compose.db.yml up -d --wait pgsql
-   docker compose -p brevity --env-file .env -f docker-compose.production.yml -f docker-compose.db.yml exec -T pgsql sh -c 'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --no-owner --exit-on-error' < pgsql-before-upgrade.dump
+   docker compose -p brevity --env-file .env -f compose.production.yaml -f compose.db.yaml up -d --wait pgsql
+   docker compose -p brevity --env-file .env -f compose.production.yaml -f compose.db.yaml exec -T pgsql sh -c 'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --no-owner --exit-on-error' < pgsql-before-upgrade.dump
    ```
 
 4. Deploy the release: it migrates, starts the new generation and switches

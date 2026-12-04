@@ -6,12 +6,12 @@
 
 В production-установке два вида Compose-проектов:
 
-- **Стабильный проект `brevity`** (`docker-compose.production.yml`): Caddy
+- **Стабильный проект `brevity`** (`compose.production.yaml`): Caddy
   приложения, два инстанса Redis и при `BREVITY_DATABASE=bundled` —
-  PostgreSQL (`docker-compose.db.yml`). Они переживают релизы. В `redis` —
+  PostgreSQL (`compose.db.yaml`). Они переживают релизы. В `redis` —
   очереди, Horizon, сессии и блокировки кэша (`noeviction`, с сохранением на
   диск); в `redis-cache` — только кэш (`allkeys-lru`, без диска).
-- **Поколение `brevity-gen-<N>`** (`docker-compose.generation.yml`): web
+- **Поколение `brevity-gen-<N>`** (`compose.generation.yaml`): web
   (Octane на FrankenPHP), Horizon и планировщик одного digest образа.
   Каждый релиз запускает новое поколение рядом с работающим. Роли работают
   под UID 1000 без capabilities (`cap_drop: [ALL]`, `no-new-privileges`), с
@@ -69,7 +69,7 @@ Caddy приложения — веб-сервер перед FrankenPHP и пе
 
 | Путь | Содержимое |
 |---|---|
-| `docker-compose.*.yml`, `Caddyfile`, `deploy-host.sh` | Копируются из тега релиза при каждом релизе |
+| `compose.*.yaml`, `Caddyfile`, `deploy-host.sh` | Копируются из тега релиза при каждом релизе |
 | `.env` | Настройки и секреты установки, права `600` |
 | `.deploy/` | Блокировка, счётчик поколений, `active.env`, `previous.env`, маркер `database-ready` |
 | `caddy/conf/` | `Caddyfile` и `upstream.caddy`, их пишет `deploy-host.sh` (`0755` / `0644`) |
@@ -196,9 +196,9 @@ GitHub Actions публикует `ghcr.io/vaslv/brevity` для `linux/amd64`. 
 публиковать, пока сети Docker только IPv4: иначе все IPv6-посетители
 приходят в Caddy с одного адреса моста.
 
-1. Скопировать `docker-compose.production.yml`,
-   `docker-compose.generation.yml`, `docker-compose.db.yml`,
-   `docker-compose.host.yml`, `Caddyfile`, `deploy-host.sh` и
+1. Скопировать `compose.production.yaml`,
+   `compose.generation.yaml`, `compose.db.yaml`,
+   `compose.host.yaml`, `Caddyfile`, `deploy-host.sh` и
    `.env.production.example` из тега релиза в отдельный каталог.
    Выполнить `cp .env.production.example .env` и `chmod 600 .env`. При
    обновлении сохранить существующий `.env` и ключи.
@@ -284,8 +284,8 @@ Production обновляется вручную на сервере под по
 следующий деплой.
 
 1. Скопировать файлы деплоя тега релиза в `/srv/brevity`:
-   `docker-compose.production.yml`, `docker-compose.generation.yml`,
-   `docker-compose.db.yml`, `docker-compose.host.yml`, `Caddyfile` и
+   `compose.production.yaml`, `compose.generation.yaml`,
+   `compose.db.yaml`, `compose.host.yaml`, `Caddyfile` и
    `deploy-host.sh` (например,
    `git archive <тег> <файлы> | ssh brevity@<хост> tar -x -C /srv/brevity`).
 2. Запустить деплой отсоединённо, чтобы обрыв SSH его не прервал:
@@ -294,6 +294,10 @@ Production обновляется вручную на сервере под по
 
 После деплоя, меняющего версию какого-либо сервиса, обновить
 `docs/ru/production-software-versions.md`.
+
+Релизы после 1.16.0 называют файлы Compose `compose*.yaml`. После
+первого деплоя такого релиза удалить старые `docker-compose*.yml` из
+`/srv/brevity`: их больше никто не читает.
 
 Никогда не выполнять `docker compose down -v` для стабильного проекта:
 команда удалит постоянные тома.
@@ -384,7 +388,7 @@ COMMIT;
 2. Удалить живое поколение (Horizon дорабатывает начатые задачи):
    `docker compose -p brevity-gen-<N> down --timeout 120`.
 3. Удалить Redis и сеть (очередь остаётся на томе `brevity_redis_data`):
-   `docker compose -p brevity --env-file .env -f docker-compose.production.yml rm -sf redis redis-cache`,
+   `docker compose -p brevity --env-file .env -f compose.production.yaml rm -sf redis redis-cache`,
    затем `docker network rm brevity_proxy`.
 4. Исправить время, если нужно (выше).
 5. Скопировать файлы 1.14.0 и выкатить его: деплой создаёт сеть, запускает
@@ -406,16 +410,16 @@ PostgreSQL 17 использовал `brevity_pgsql_data`) и переходит
 2. Снять дамп и удалить контейнер базы (старый том остаётся):
 
    ```bash
-   docker compose -p brevity --env-file .env -f docker-compose.production.yml -f docker-compose.db.yml exec -T pgsql sh -c 'pg_dump -Fc -U "$POSTGRES_USER" "$POSTGRES_DB"' > pgsql-before-upgrade.dump
-   docker compose -p brevity --env-file .env -f docker-compose.production.yml -f docker-compose.db.yml rm -sf pgsql
+   docker compose -p brevity --env-file .env -f compose.production.yaml -f compose.db.yaml exec -T pgsql sh -c 'pg_dump -Fc -U "$POSTGRES_USER" "$POSTGRES_DB"' > pgsql-before-upgrade.dump
+   docker compose -p brevity --env-file .env -f compose.production.yaml -f compose.db.yaml rm -sf pgsql
    ```
 
 3. Скопировать файлы нового релиза, запустить новую базу на пустом томе и
    восстановить в неё дамп:
 
    ```bash
-   docker compose -p brevity --env-file .env -f docker-compose.production.yml -f docker-compose.db.yml up -d --wait pgsql
-   docker compose -p brevity --env-file .env -f docker-compose.production.yml -f docker-compose.db.yml exec -T pgsql sh -c 'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --no-owner --exit-on-error' < pgsql-before-upgrade.dump
+   docker compose -p brevity --env-file .env -f compose.production.yaml -f compose.db.yaml up -d --wait pgsql
+   docker compose -p brevity --env-file .env -f compose.production.yaml -f compose.db.yaml exec -T pgsql sh -c 'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --no-owner --exit-on-error' < pgsql-before-upgrade.dump
    ```
 
 4. Задеплоить релиз: он мигрирует, запускает новое поколение и

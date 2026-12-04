@@ -56,7 +56,7 @@ pint.json
 
 # CI / compose / container build files and the host deployment
 .github
-docker-compose*.yml
+compose*.yaml
 Caddyfile
 deploy-host.sh
 Dockerfile
