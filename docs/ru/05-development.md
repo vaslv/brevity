@@ -20,9 +20,9 @@ vendor/bin/sail artisan lang:publish   # публикует строки ядр�
 ```
 
 PostgreSQL и Redis работают на версиях production, все контейнеры — в поясе
-`Europe/Moscow`. Клон, созданный до PostgreSQL 18, при следующем
-`sail up -d` получит новые пустые тома (`sail-pgsql-18`, `sail-redis-8.4`):
-заново выполнить `migrate`. Старые тома `sail-pgsql` и `sail-redis`
+`Europe/Moscow`. После обновления мажорной версии PostgreSQL (сейчас 19)
+следующий `sail up -d` создаст новый пустой том (`sail-pgsql-19`): заново
+выполнить `migrate`. Тома прежних версий (`sail-pgsql-18`, `sail-pgsql`)
 остаются, пока не удалить их через `docker volume rm`.
 
 ## Тесты
