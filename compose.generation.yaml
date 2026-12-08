@@ -11,6 +11,9 @@ name: brevity-gen-${BREVITY_GENERATION:?}
 x-laravel: &laravel
   image: ${LARAVEL_IMAGE:?}
   restart: unless-stopped
+  # docker-init runs as PID 1: it reaps the orphans of runInBackground() tasks (schedule:work
+  # never waits for them, so each run left a zombie) and forwards SIGTERM to the command.
+  init: true
   labels:
     app.brevity.generation: "${BREVITY_GENERATION:?}"
   # Read by Compose as the installation user: the file is 600 and the image runs as UID 1000,
@@ -90,7 +93,7 @@ services:
       interval: 30s
       timeout: 10s
       retries: 3
-    # exec makes Horizon PID 1, so it receives SIGTERM itself.
+    # exec replaces the shell with Horizon, so the SIGTERM forwarded by docker-init reaches it.
     command: >
       sh -c "php artisan optimize --except=routes,views --no-interaction &&
       exec php artisan horizon --no-interaction"
