@@ -6,11 +6,11 @@ running services. Update this file after every check and every update
 
 | Service | Version | Checked | How |
 |---|---|---|---|
-| Application image | 1.16.0 (`ghcr.io/vaslv/brevity@sha256:71278548…`) | 2026-12-04 | `.deploy/active.env` |
+| Application image | 1.16.1 (`ghcr.io/vaslv/brevity@sha256:a928bf74…`) | 2026-12-08 | `.deploy/active.env` |
 | PHP | 8.5.13 | 2026-12-04 | `php -r 'echo PHP_VERSION;'` in the web role |
 | FrankenPHP | 1.14.1 | 2026-12-04 | `frankenphp version` in the web role |
 | Laravel | 13.45.0 | 2026-12-04 | `php artisan --version` |
-| Filament | 5.12.4 | 2026-12-04 | `composer.lock` of the tag |
+| Filament | 5.12.5 | 2026-12-08 | `composer.lock` of the tag |
 | Octane, Horizon, Sanctum | 2.26.0, 5.52.0, 4.5.0 | 2026-12-04 | `composer.lock` of the tag |
 | Application Caddy | 2.11.9 | 2026-12-01 | `caddy version` in the container |
 | Host web server (Caddy) | 2.11.9 | 2026-12-01 | `caddy version` on the host |

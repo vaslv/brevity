@@ -6,11 +6,11 @@
 
 | Сервис | Версия | Проверено | Как |
 |---|---|---|---|
-| Образ приложения | 1.16.0 (`ghcr.io/vaslv/brevity@sha256:71278548…`) | 2026-12-04 | `.deploy/active.env` |
+| Образ приложения | 1.16.1 (`ghcr.io/vaslv/brevity@sha256:a928bf74…`) | 2026-12-08 | `.deploy/active.env` |
 | PHP | 8.5.13 | 2026-12-04 | `php -r 'echo PHP_VERSION;'` в роли web |
 | FrankenPHP | 1.14.1 | 2026-12-04 | `frankenphp version` в роли web |
 | Laravel | 13.45.0 | 2026-12-04 | `php artisan --version` |
-| Filament | 5.12.4 | 2026-12-04 | `composer.lock` тега |
+| Filament | 5.12.5 | 2026-12-08 | `composer.lock` тега |
 | Octane, Horizon, Sanctum | 2.26.0, 5.52.0, 4.5.0 | 2026-12-04 | `composer.lock` тега |
 | Caddy приложения | 2.11.9 | 2026-12-01 | `caddy version` в контейнере |
 | Веб-сервер хоста (Caddy) | 2.11.9 | 2026-12-01 | `caddy version` на хосте |
