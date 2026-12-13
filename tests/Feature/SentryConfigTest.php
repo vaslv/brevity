@@ -12,9 +12,9 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Tests\TestCase;
 
 /**
- * The Sentry client is built with the options config/sentry.php pins: sampled
- * tracing and profiling, no personal data, expected client errors ignored and
- * no DSN in tests.
+ * The Sentry client is built with the options config/sentry.php pins: no
+ * tracing, profiling or queue job transactions (standards 5.4), no personal
+ * data, expected client errors ignored and no DSN in tests.
  */
 class SentryConfigTest extends TestCase
 {
@@ -34,8 +34,9 @@ class SentryConfigTest extends TestCase
         $options = $this->sentryOptions();
 
         $this->assertNull($options->getDsn());
-        $this->assertSame(0.1, $options->getTracesSampleRate());
-        $this->assertSame(0.1, $options->getProfilesSampleRate());
+        $this->assertSame(0.0, $options->getTracesSampleRate());
+        $this->assertSame(0.0, $options->getProfilesSampleRate());
+        $this->assertFalse(config('sentry.tracing.queue_job_transactions'));
         $this->assertFalse($options->shouldSendDefaultPii());
     }
 

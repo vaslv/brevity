@@ -37,11 +37,12 @@ return [
 
     // @see: https://docs.sentry.io/platforms/php/guides/laravel/configuration/options/#traces_sample_rate
     // Share of requests, jobs and commands traced; 0 turns tracing off.
-    'traces_sample_rate' => (float) env('SENTRY_TRACES_SAMPLE_RATE', 0.1),
+    // Off by default (standards 5.4): the self-hosted Sentry runs errors-only and stores no traces.
+    'traces_sample_rate' => (float) env('SENTRY_TRACES_SAMPLE_RATE', 0.0),
 
     // @see: https://docs.sentry.io/platforms/php/guides/laravel/configuration/options/#profiles_sample_rate
     // Share of traced requests also profiled; needs the excimer extension, a no-op without it.
-    'profiles_sample_rate' => (float) env('SENTRY_PROFILES_SAMPLE_RATE', 0.1),
+    'profiles_sample_rate' => (float) env('SENTRY_PROFILES_SAMPLE_RATE', 0.0),
 
     // Only continue incoming traces when the organization IDs are compatible with this SDK instance.
     'strict_trace_continuation' => env('SENTRY_STRICT_TRACE_CONTINUATION', false),
@@ -114,8 +115,9 @@ return [
 
     // Performance monitoring specific configuration
     'tracing' => [
-        // Trace queue jobs as their own transactions (this enables tracing for queue jobs)
-        'queue_job_transactions' => env('SENTRY_TRACE_QUEUE_ENABLED', true),
+        // Trace queue jobs as their own transactions. Off (standards 5.4): even at a zero
+        // sample rate a job would continue a trace started by another service.
+        'queue_job_transactions' => env('SENTRY_TRACE_QUEUE_ENABLED', false),
 
         // Capture queue jobs as spans when executed on the sync driver
         'queue_jobs' => env('SENTRY_TRACE_QUEUE_JOBS_ENABLED', true),
