@@ -17,6 +17,29 @@ running services. Update this file after every check and every update
 | Redis (queues and cache) | 8.12.0 | 2026-12-04 | `redis-server --version` in the containers |
 | PostgreSQL (on the host) | 19.0 (PGDG packages) | 2026-12-04 | `SELECT version()` |
 
+## Last dependency update check: 2026-12-14
+
+Composer and npm dependencies go to their latest stable versions, majors
+included (owner decision 2026-12-14). A package is postponed only when its
+update fails the tests or conflicts with other packages, with the reason here.
+
+- Composer: no direct dependency has a newer major. Laravel 13.46.0,
+  Filament 5.12.6, Octane 2.27.0 and other minor and patch releases came in
+  earlier the same day (`2efcad2`). Rector 2.9.5 now bundles the Laravel rules
+  and conflicts with the standalone `driftingly/rector-laravel`, so that package
+  is removed from `require-dev`; `rector.php` keeps its `RectorLaravel` sets.
+  Internal packages are on their latest releases: `vaslv/filament-topbar-menu`
+  1.13.0, `vaslv/filament-app-version` 1.2.0, `vaslv/laravel-settings` 1.3.0,
+  `vaslv/composer-release` 1.0.0.
+- npm: no direct dependency has a newer major; Vite 8.4.2 and jsvectormap
+  1.7.1, assets rebuilt.
+- After the update `composer outdated --direct` and `npm outdated` are empty.
+  Postponed: none. Newer majors of transitive packages are held by the
+  packages that require them, already on their latest releases: `sentry/sentry`
+  5 (`sentry/sentry-laravel` 4.31.0), `openspout/openspout` 5 and
+  `chillerlan/php-qrcode` 6 (Filament 5.12.6), `iamcal/sql-parser` 0.8
+  (Larastan 3.16.0).
+
 ## Last update check: 2026-12-04
 
 | Service | Available | Decision |
@@ -31,7 +54,7 @@ running services. Update this file after every check and every update
 | PostgreSQL | 19.0 | Updated 2026-12-04 with `pg_upgradecluster --link` from the PGDG repository; Sail and CI on 19.0 |
 | Docker Engine on the host | 29.10.1, Compose 5.8.1 | Host update with the next maintenance window (restarts the containers) |
 
-## Last vulnerability check: 2026-12-04
+## Last vulnerability check: 2026-12-14
 
-- `composer audit --locked`: no advisories.
-- `npm audit`: no vulnerabilities.
+- `composer audit --locked`: six medium advisories in `laravel/framework` 13.45.0 (GHSA-4829-mfp9-g3rr, GHSA-mgcq-m6gm-6rf9, GHSA-95r9-r7qm-3h5q, GHSA-584h-q53v-xhgf, GHSA-ghf7-h74p-xxrm, GHSA-fm9p-5jp3-v552; fixed in 13.46.0). Updated in the repository to 13.46.0 with the other Composer packages; ships in the next release. After the update: no advisories.
+- `npm audit`: no vulnerabilities; also none after the npm update the same day.
