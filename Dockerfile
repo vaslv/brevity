@@ -128,8 +128,10 @@ ARG APP_VERSION=dev
 ARG VCS_REF=
 ARG BUILD_DATE=
 
+# Sentry releases are global to the organization: the project prefix keeps equal
+# version numbers of different applications apart (standards 5.4).
 ENV APP_VERSION=${APP_VERSION} \
-    SENTRY_RELEASE=${APP_VERSION}
+    SENTRY_RELEASE=brevity@${APP_VERSION}
 
 # The static labels mirror composer.json — `description`, `license` and
 # `support.source` — so the image and the package cannot end up describing two

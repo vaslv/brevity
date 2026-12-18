@@ -111,8 +111,8 @@ Git tag 1.4.1 or commit SHA
                   └─ config/filament-app-version.php → the topbar chip
 ```
 
-The same value also becomes `SENTRY_RELEASE`, so every Sentry issue is
-attributed to the release it came from.
+The same value, prefixed with the project (`brevity@<version>`), becomes
+`SENTRY_RELEASE`, so every Sentry issue is attributed to the release it came from.
 
 Outside a built image `APP_VERSION` is unset and the resolver chain
 falls through to `GitVersionResolver`, which reads the short commit SHA
@@ -130,8 +130,8 @@ Consequences worth knowing:
 - **Do not put `APP_VERSION` in `.env`.** Laravel's dotenv is immutable
   and leaves an already-set process variable alone, so the value from
   the image always wins and the `.env` entry would be silently ignored.
-- `APP_VERSION`, `SENTRY_RELEASE` and the `org.opencontainers.image.version`
-  label contain the same value. A release build uses the Git tag; a build
+- `APP_VERSION` and the `org.opencontainers.image.version` label contain the
+  same value; `SENTRY_RELEASE` is that value prefixed with `brevity@`. A release build uses the Git tag; a build
   from `main` uses `sha-<full commit SHA>`.
 - Builds from `main` publish only the SHA tag; release builds publish only
   the release tag. There is no `latest` tag.
