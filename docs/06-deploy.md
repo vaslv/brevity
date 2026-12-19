@@ -299,8 +299,8 @@ by root break the next deploy.
    `ghcr.io/vaslv/brevity@sha256:<digest>`) in `tmux`, with the output in
    a log.
 
-After a deploy that changes the version of a service, update
-`docs/production-software-versions.md`.
+After a check of vulnerabilities or updates, record its date, findings and
+decisions in `docs/production-software-versions.md`.
 
 Releases after 1.16.0 name the Compose files `compose*.yaml`. After the
 first deploy of such a release, delete the old `docker-compose*.yml` from

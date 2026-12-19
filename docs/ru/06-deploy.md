@@ -292,8 +292,8 @@ Production обновляется вручную на сервере под по
    `sh deploy-host.sh deploy ghcr.io/vaslv/brevity:<тег>` (или
    `ghcr.io/vaslv/brevity@sha256:<digest>`) в `tmux`, с выводом в лог.
 
-После деплоя, меняющего версию какого-либо сервиса, обновить
-`docs/ru/production-software-versions.md`.
+После проверки уязвимостей или обновлений записать её дату, находки и
+решения в `docs/ru/production-software-versions.md`.
 
 Релизы после 1.16.0 называют файлы Compose `compose*.yaml`. После
 первого деплоя такого релиза удалить старые `docker-compose*.yml` из

@@ -9,7 +9,7 @@ Documentation: `docs/readme.md` (English) and `docs/ru/readme.md` (Russian).
 - PHP `^8.4`; the production image runs 8.4 on FrankenPHP with Laravel Octane
 - Laravel 13, Filament 5, Livewire 4, Tailwind 4, Vite
 - PostgreSQL, Redis (queues with Horizon, a separate instance for the cache)
-- Running versions: `docs/production-software-versions.md`
+- Versions: pinned at the release tag (`Dockerfile`, `compose*.yaml`, lock files); check log: `docs/production-software-versions.md`
 
 ## Commands (always through Sail)
 
