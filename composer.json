@@ -103,7 +103,7 @@
             "abandoned": "report"
         },
         "platform": {
-            "php": "8.5.13"
+            "php": "8.5.14"
         }
     },
     "minimum-stability": "stable",

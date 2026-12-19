@@ -1,11 +1,11 @@
-# Pin the base image to the PHP 8.5.13 tag + manifest-list digest for reproducible,
+# Pin the base image to the PHP 8.5.14 tag + manifest-list digest for reproducible,
 # multi-arch builds (was an untagged `latest`, which could silently change the
 # bundled PHP version). Bump the tag and digest together when updating.
 # Build the Vite entries (the dashboard's map bundle, app css/js): the
 # runtime image must carry public/build — .dockerignore keeps any local build
 # out of the context, and the panel dashboard loads a @vite entry at runtime.
 # Pinned tag + manifest-list digest, same convention as the base image below.
-FROM node:26.14.0-alpine@sha256:0b8e30cad39525bc7475b098af04fae90f37a981945a51bc129288087ec9129f AS assets
+FROM node:26.14.0-alpine@sha256:454d0b047f8c94058fee4e5c4c05c6ff84eb61989321c334cbb6f343f295a9eb AS assets
 
 WORKDIR /app
 
@@ -19,7 +19,7 @@ RUN npm run build
 
 # The runtime base: PHP extensions only. Build tools (Composer, git, unzip) live in the
 # vendor stage below and never reach the final image.
-FROM dunglas/frankenphp:1.14.1-php8.5.13@sha256:5d79780df5aabf790f6812481b2515a209a5a9a16d6a9515b7e727f3a1dc30f7 AS base
+FROM dunglas/frankenphp:1.14.2-php8.5.14@sha256:5dfb1f8d72fb9bc7eda424708b2cd75ea5fe8bece3db4da855c1250afd16c08c AS base
 
 WORKDIR /app
 
