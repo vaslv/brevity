@@ -7,7 +7,7 @@ services:
     # the default capabilities; it is reachable only on the brevity_proxy network.
     # A new major cannot read the data of the previous one: the volume is named after the major,
     # and the data moves by dump and restore (docs/06-deploy.md).
-    image: postgres:19.0-alpine@sha256:cac45fb483caee3668946088a1c0532db89d5285c28dbfeac889b4068296e06f
+    image: postgres:19.0-alpine@sha256:6b82e2d3451fb17269ec8993e3aaad8e02f8d729c8c207a0a3cb83a3e938b6b8
     restart: unless-stopped
     mem_limit: 1g
     cpus: 1.0
