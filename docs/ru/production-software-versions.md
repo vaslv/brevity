@@ -13,6 +13,8 @@ Engine) — вне репозитория.
 | Находка | Решение |
 |---|---|
 | `league/commonmark` 2.10.13: GHSA-3jp3-hwvj-8g9p, medium, исчерпание памяти на подготовленном Markdown | Обновлён в репозитории до 2.11.1 |
+| `openspout/openspout` 4.33.0: GHSA-84qc-g7hh-cwgg, high, исчерпание памяти при чтении подготовленного XLSX или ODS; исправленной 4.x нет, Filament 5 требует 4.x | В исключениях `composer.json` (`config.audit.ignore`): ни приложение, ни Filament не используют чтение, только запись XLSX при экспорте |
+| `npm audit` | Уязвимостей нет |
 
 ## Находки 2026-12-19
 
@@ -29,7 +31,7 @@ Engine) — вне репозитория.
 |---|---|---|
 | PHP 8.6 | У phpredis только релиз-кандидат (6.4.0RC3) | Когда выйдет стабильный phpredis 6.4.0 |
 | `sentry/sentry` 5 | `sentry/sentry-laravel` 5 — только релиз-кандидат | Когда выйдет стабильный `sentry/sentry-laravel` 5.0.0 |
-| `openspout/openspout` 5, `chillerlan/php-qrcode` 6 | Держит Filament 5 | Когда Filament их допустит |
+| `openspout/openspout` 5, `chillerlan/php-qrcode` 6 | Держит Filament 5 | Когда Filament их допустит; с `openspout` 5.16.1 и новее убрать GHSA-84qc-g7hh-cwgg из `config.audit.ignore` |
 | `iamcal/sql-parser` 0.8 | Держит Larastan | Когда Larastan его допустит |
 | `voku/portable-ascii` 3 | Держит Laravel | Когда Laravel его допустит |
 | Минорные и патч-релизы без уязвимостей | Ждут планового обновления | Плановое обновление |

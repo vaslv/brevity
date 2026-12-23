@@ -100,7 +100,10 @@
             "vaslv/composer-release": true
         },
         "audit": {
-            "abandoned": "report"
+            "abandoned": "report",
+            "ignore": {
+                "GHSA-84qc-g7hh-cwgg": "No fixed openspout 4.x, Filament 5 requires 4.x; the vulnerable XLSX/ODS readers are not used. Remove when Filament allows openspout 5.16.1 or later."
+            }
         },
         "platform": {
             "php": "8.5.14"

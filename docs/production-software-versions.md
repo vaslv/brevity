@@ -13,6 +13,8 @@ Last update check: 2026-12-19 MSK.
 | Finding | Decision |
 |---|---|
 | `league/commonmark` 2.10.13: GHSA-3jp3-hwvj-8g9p, medium, memory exhaustion on crafted Markdown | Updated to 2.11.1 in the repository |
+| `openspout/openspout` 4.33.0: GHSA-84qc-g7hh-cwgg, high, memory exhaustion when reading a crafted XLSX or ODS file; no fixed 4.x release, Filament 5 requires 4.x | Ignored in `composer.json` (`config.audit.ignore`): neither the application nor Filament uses the readers, only the XLSX export writer |
+| `npm audit` | No advisories |
 
 ## Findings 2026-12-19
 
@@ -29,7 +31,7 @@ Last update check: 2026-12-19 MSK.
 |---|---|---|
 | PHP 8.6 | phpredis has only a release candidate (6.4.0RC3) | When phpredis 6.4.0 is stable |
 | `sentry/sentry` 5 | `sentry/sentry-laravel` 5 is only a release candidate | When `sentry/sentry-laravel` 5.0.0 is stable |
-| `openspout/openspout` 5, `chillerlan/php-qrcode` 6 | Held by Filament 5 | When Filament allows them |
+| `openspout/openspout` 5, `chillerlan/php-qrcode` 6 | Held by Filament 5 | When Filament allows them; with `openspout` 5.16.1 or later, remove GHSA-84qc-g7hh-cwgg from `config.audit.ignore` |
 | `iamcal/sql-parser` 0.8 | Held by Larastan | When Larastan allows it |
 | `voku/portable-ascii` 3 | Held by Laravel | When Laravel allows it |
 | Minor and patch releases without advisories | Wait for the next scheduled update | Next scheduled update |
