@@ -5,8 +5,14 @@ deployed release: the PHP runtime, base images, Redis and dependencies are
 pinned at that tag in `Dockerfile`, `compose*.yaml` and the lock files. The
 host (PostgreSQL, Caddy, Docker Engine) is outside the repository.
 
-Last vulnerability check: 2026-12-19 MSK.
+Last vulnerability check: 2026-12-19 MSK; Composer and npm packages only: 2026-12-23 MSK.
 Last update check: 2026-12-19 MSK.
+
+## Findings 2026-12-23
+
+| Finding | Decision |
+|---|---|
+| `league/commonmark` 2.10.13: GHSA-3jp3-hwvj-8g9p, medium, memory exhaustion on crafted Markdown | Updated to 2.11.1 in the repository |
 
 ## Findings 2026-12-19
 
