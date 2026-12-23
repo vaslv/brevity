@@ -25,6 +25,7 @@
         "sentry/sentry-laravel": "^4.31",
         "vaslv/filament-app-version": "^1.2.1",
         "vaslv/filament-topbar-menu": "^1.13.1",
+        "vaslv/horizon-signals": "^1.0",
         "vaslv/laravel-settings": "^2.0"
     },
     "require-dev": {

@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "23b3695297820e6e48f05e5c72d688fc",
+    "content-hash": "cc21f1d765a9408bbef96cd1a690c9a2",
     "packages": [
         {
             "name": "anourvalar/eloquent-serialize",
@@ -9988,6 +9988,73 @@
             },
             "time": "2026-12-14T09:04:30+00:00",
             "published-time": "2026-12-14T09:05:07+00:00"
+        },
+        {
+            "name": "vaslv/horizon-signals",
+            "version": "1.0.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/vaslv/horizon-signals.git",
+                "reference": "5bd06594f86cec6b23e7e4549e74beef729cc415"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/vaslv/horizon-signals/zipball/5bd06594f86cec6b23e7e4549e74beef729cc415",
+                "reference": "5bd06594f86cec6b23e7e4549e74beef729cc415",
+                "shasum": ""
+            },
+            "require": {
+                "laravel/framework": "^13.46",
+                "laravel/horizon": "^5.52",
+                "php": "^8.3",
+                "sentry/sentry": "^4.38",
+                "sentry/sentry-laravel": "^4.31"
+            },
+            "require-dev": {
+                "larastan/larastan": "^3.15",
+                "laravel/pint": "^1.27",
+                "orchestra/testbench": "^11.0",
+                "phpunit/phpunit": "^12.5|^13.4",
+                "vaslv/composer-release": "^1.0.1"
+            },
+            "type": "library",
+            "extra": {
+                "laravel": {
+                    "providers": [
+                        "Vaslv\\HorizonSignals\\HorizonSignalsServiceProvider"
+                    ]
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Vaslv\\HorizonSignals\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Andrei Vasilev"
+                }
+            ],
+            "description": "Queue signals through Sentry for Laravel Horizon applications: long waits, queue heartbeats in Sentry Crons, new failed jobs and failed_jobs retention.",
+            "keywords": [
+                "heartbeat",
+                "horizon",
+                "laravel",
+                "monitoring",
+                "queue",
+                "sentry",
+                "sentry-crons"
+            ],
+            "support": {
+                "issues": "https://github.com/vaslv/horizon-signals/issues",
+                "source": "https://github.com/vaslv/horizon-signals"
+            },
+            "time": "2026-12-22T14:00:20+00:00",
+            "published-time": "2026-12-23T09:17:35+00:00"
         },
         {
             "name": "vaslv/laravel-settings",

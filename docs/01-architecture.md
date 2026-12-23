@@ -13,6 +13,7 @@
 - `vaslv/laravel-settings` (key/value application settings)
 - `hashids/hashids` (short codes for `Link.code`)
 - `sentry/sentry-laravel` (error reporting; wired up in `bootstrap/app.php`)
+- `vaslv/horizon-signals` (queue signals through Sentry; `docs/06-deploy.md`, "Monitoring")
 
 ## Request flows
 

@@ -336,6 +336,44 @@ Caddy, затем пересоздаёт инстанс Redis, если его �
 reload. После любого изменения `Caddyfile`, сервиса Caddy или доверия
 прокси запускать локально `sh tests/caddy-chain.sh`.
 
+## Мониторинг
+
+Brevity отправляет данные в Sentry или совместимый сервер. Без
+`SENTRY_LARAVEL_DSN` ничего не отправляется; ключи задаются в `.env`:
+
+| Ключ | Значение |
+|---|---|
+| `SENTRY_LARAVEL_DSN` | DSN проекта Sentry |
+| `SENTRY_ENVIRONMENT` | `production`: имя окружения в Sentry; пустое значение — `APP_ENV` |
+| `SENTRY_TRACES_SAMPLE_RATE`, `SENTRY_PROFILES_SAMPLE_RATE` | `0`: только ошибки и отметки мониторов, без трейсов и профилей |
+| `SENTRY_TRACE_QUEUE_ENABLED` | `false` |
+
+Что отправляет приложение:
+
+| Сигнал | Где в Sentry |
+|---|---|
+| Необработанные ошибки | Issues |
+| Задача ждёт дольше `horizon.waits` своей очереди | Issue `LongQueueWait` у каждой очереди, тег `alert=queue` |
+| Новые упавшие задачи за последний час | Issue `FailedJobsAccumulated`, тег `alert=queue` |
+| Пульс очередей, раз в 5 минут | Cron-мониторы `queue-heartbeat-default`, `queue-heartbeat-callbacks`, `queue-heartbeat-geo` |
+| Задачи планировщика | Cron-мониторы `callbacks-redispatch`, `sanctum-prune-expired`, `ips-prune`, `failed-jobs-check`, `failed-jobs-prune` |
+
+Сигналы очередей отправляет пакет
+[`vaslv/horizon-signals`](https://github.com/vaslv/horizon-signals). Он же
+ежедневно в 03:50 по `APP_TIMEZONE` удаляет строки `failed_jobs` старше
+14 дней. Монитор появляется в Sentry с первой отметкой.
+
+Что настроить у себя:
+
+- алерт на новые и вернувшиеся issue;
+- алерт на каждое событие с тегом `alert=queue`, не чаще раза в час:
+  нерешённая проблема очереди будет напоминать о себе;
+- алерт на пропущенные и неуспешные отметки cron-мониторов;
+- внешнюю проверку доступности `https://<технический домен>/up`: о
+  падении всего сервера приложение сообщить не может.
+
+Новой очереди нужен порог в `horizon.waits`; это проверяет тест.
+
 ## Переход на 1.14.0
 
 Два разовых шага. Оба требуют остановленного приложения, поэтому делаются

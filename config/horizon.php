@@ -96,11 +96,16 @@ return [
     | This option allows you to configure when the LongWaitDetected event
     | will be fired. Every connection / queue combination may have its
     | own, unique threshold (in seconds) before this event is fired.
+    | Every queue of the supervisors below has its threshold here: it is also
+    | the check-in margin of the queue's heartbeat monitor. A geo database
+    | download may run for 100 seconds in the only geo process, hence 120.
     |
     */
 
     'waits' => [
         'redis:default' => 60,
+        'redis:callbacks' => 60,
+        'redis:geo' => 120,
     ],
 
     /*

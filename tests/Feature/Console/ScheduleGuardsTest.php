@@ -8,7 +8,7 @@ use ReflectionProperty;
 use Tests\TestCase;
 
 /**
- * The guards of routes/console.php: every task has an overlap lock that
+ * The guards of the scheduled tasks: every task has an overlap lock that
  * outlives its run; tasks that write data or call out also run on one server,
  * report to a Sentry cron monitor and, when they can run long, run in the
  * background.
@@ -23,6 +23,11 @@ class ScheduleGuardsTest extends TestCase
             'callbacks:redispatch-stale' => ['expires' => 60, 'oneServer' => true, 'background' => true, 'monitored' => true],
             'sanctum:prune-expired' => ['expires' => 60, 'oneServer' => true, 'background' => false, 'monitored' => true],
             'ips:prune' => ['expires' => 360, 'oneServer' => true, 'background' => true, 'monitored' => true],
+            // Scheduled by vaslv/horizon-signals. The heartbeat has no monitor of
+            // its own: its jobs check in from the queues.
+            'horizon-signals:heartbeat' => ['expires' => 5, 'oneServer' => true, 'background' => false, 'monitored' => false],
+            'horizon-signals:check-failed-jobs' => ['expires' => 10, 'oneServer' => true, 'background' => false, 'monitored' => true],
+            'queue:prune-failed' => ['expires' => 30, 'oneServer' => true, 'background' => false, 'monitored' => true],
         ];
 
         $actual = [];
@@ -43,8 +48,8 @@ class ScheduleGuardsTest extends TestCase
     }
 
     /**
-     * sentryMonitor() registers its check-in as a before callback; nothing else
-     * in routes/console.php adds one.
+     * sentryMonitor() registers its check-in as a before callback; no scheduled
+     * task adds another one.
      */
     private function beforeCallbackCount(Event $event): int
     {

@@ -342,6 +342,44 @@ for a few seconds; run it in a window. A changed `Caddyfile` alone needs no wind
 applies it with a reload. After any change of the `Caddyfile`, the Caddy
 service or proxy trust, run `sh tests/caddy-chain.sh` locally.
 
+## Monitoring
+
+Brevity reports to Sentry or a compatible server. Without
+`SENTRY_LARAVEL_DSN` nothing is sent; set these keys in `.env`:
+
+| Key | Value |
+|---|---|
+| `SENTRY_LARAVEL_DSN` | DSN of the Sentry project |
+| `SENTRY_ENVIRONMENT` | `production`: name of the environment in Sentry; empty takes `APP_ENV` |
+| `SENTRY_TRACES_SAMPLE_RATE`, `SENTRY_PROFILES_SAMPLE_RATE` | `0`: errors and check-ins only, no tracing or profiling |
+| `SENTRY_TRACE_QUEUE_ENABLED` | `false` |
+
+What the application sends:
+
+| Signal | Where in Sentry |
+|---|---|
+| Unhandled errors | Issues |
+| A job waits longer than `horizon.waits` of its queue | Issue `LongQueueWait` per queue, tag `alert=queue` |
+| New failed jobs in the last hour | Issue `FailedJobsAccumulated`, tag `alert=queue` |
+| Queue heartbeats, every 5 minutes | Cron monitors `queue-heartbeat-default`, `queue-heartbeat-callbacks`, `queue-heartbeat-geo` |
+| Scheduled tasks | Cron monitors `callbacks-redispatch`, `sanctum-prune-expired`, `ips-prune`, `failed-jobs-check`, `failed-jobs-prune` |
+
+The queue signals come from
+[`vaslv/horizon-signals`](https://github.com/vaslv/horizon-signals). It
+also removes `failed_jobs` rows older than 14 days, daily at 03:50 in
+`APP_TIMEZONE`. A monitor appears in Sentry with its first check-in.
+
+Set up on your side:
+
+- an alert for new and regressed issues;
+- an alert for every event with the tag `alert=queue`, at most once an
+  hour, so an unresolved queue problem keeps reminding you;
+- an alert for missed and failed check-ins of the cron monitors;
+- an external uptime check of `https://<technical host>/up`: the
+  application cannot report that the whole server is down.
+
+A new queue needs a threshold in `horizon.waits`; a test checks it.
+
 ## Upgrading to 1.14.0
 
 Two one-time steps. Both need the application stopped, so do them in one
