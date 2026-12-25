@@ -5,8 +5,14 @@ deployed release: the PHP runtime, base images, Redis and dependencies are
 pinned at that tag in `Dockerfile`, `compose*.yaml` and the lock files. The
 host (PostgreSQL, Caddy, Docker Engine) is outside the repository.
 
-Last vulnerability check: 2026-12-19 MSK; Composer and npm packages only: 2026-12-23 MSK.
+Last vulnerability check: 2026-12-19 MSK; Composer and npm packages only: 2026-12-25 MSK.
 Last update check: 2026-12-19 MSK.
+
+## Findings 2026-12-25
+
+| Finding | Decision |
+|---|---|
+| `kirschbaum-development/eloquent-power-joins` 4.3.6: GHSA-x2qr-f49m-x39g, high, SQL injection through the operator, aggregate and sort column arguments | Updated to 4.4.1 in the repository; the application does not call the package, it comes with Filament |
 
 ## Findings 2026-12-23
 
