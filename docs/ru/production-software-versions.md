@@ -35,7 +35,8 @@ Engine) — вне репозитория.
 
 | Обновление | Причина | Когда вернуться |
 |---|---|---|
-| PHP 8.6 | У phpredis только релиз-кандидат (6.4.0RC3) | Когда выйдет стабильный phpredis 6.4.0 |
+| phpredis 6.4.0 | Вышел 2026-12-22; в `Dockerfile` закреплён 6.3.0, версия из образа 1.17.0 | Плановое обновление |
+| PHP 8.6 | Ждёт phpredis 6.4.0 | После обновления phpredis до 6.4.0 |
 | `sentry/sentry` 5 | `sentry/sentry-laravel` 5 — только релиз-кандидат | Когда выйдет стабильный `sentry/sentry-laravel` 5.0.0 |
 | `openspout/openspout` 5, `chillerlan/php-qrcode` 6 | Держит Filament 5 | Когда Filament их допустит; с `openspout` 5.16.1 и новее убрать GHSA-84qc-g7hh-cwgg из `config.audit.ignore` |
 | `iamcal/sql-parser` 0.8 | Держит Larastan | Когда Larastan его допустит |

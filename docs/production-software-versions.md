@@ -35,7 +35,8 @@ Last update check: 2026-12-19 MSK.
 
 | Update | Reason | Revisit |
 |---|---|---|
-| PHP 8.6 | phpredis has only a release candidate (6.4.0RC3) | When phpredis 6.4.0 is stable |
+| phpredis 6.4.0 | Released on 2026-12-22; `Dockerfile` pins 6.3.0, the version in the 1.17.0 image | Next scheduled update |
+| PHP 8.6 | Waits for phpredis 6.4.0 | After the update to phpredis 6.4.0 |
 | `sentry/sentry` 5 | `sentry/sentry-laravel` 5 is only a release candidate | When `sentry/sentry-laravel` 5.0.0 is stable |
 | `openspout/openspout` 5, `chillerlan/php-qrcode` 6 | Held by Filament 5 | When Filament allows them; with `openspout` 5.16.1 or later, remove GHSA-84qc-g7hh-cwgg from `config.audit.ignore` |
 | `iamcal/sql-parser` 0.8 | Held by Larastan | When Larastan allows it |

@@ -29,13 +29,15 @@ RUN apt update \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
 
+# phpredis is pinned: an unpinned name takes the latest stable release at build time, so
+# a rebuild would silently move from 6.3.0 to 6.4.0 (2026-12-22).
 RUN install-php-extensions \
     bcmath \
     intl \
     opcache \
     pcntl \
     pdo_pgsql \
-    redis \
+    redis-6.3.0 \
     zip
 
 FROM base AS vendor
