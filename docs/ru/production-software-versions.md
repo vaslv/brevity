@@ -5,8 +5,15 @@
 `Dockerfile`, `compose*.yaml` и lock-файлах. Хост (PostgreSQL, Caddy, Docker
 Engine) — вне репозитория.
 
-Последняя проверка уязвимостей: 2026-12-19 МСК; только пакеты Composer и npm: 2026-12-25 МСК.
+Последняя проверка уязвимостей: 2026-12-19 МСК; только пакеты Composer и npm: 2026-12-26 МСК.
 Последняя проверка обновлений: 2026-12-19 МСК.
+
+## Находки 2026-12-26
+
+| Находка | Решение |
+|---|---|
+| `openspout/openspout` 4.33.0: GHSA-84qc-g7hh-cwgg, high; в 4.33.1 от 2026-12-24 исправление перенесено в 4.x | Обновлён до 4.33.1 в репозитории, исключение убрано из `composer.json` |
+| `composer audit --locked`, `npm audit` | Уязвимостей нет |
 
 ## Находки 2026-12-25
 
@@ -38,7 +45,7 @@ Engine) — вне репозитория.
 | phpredis 6.4.0 | Вышел 2026-12-22; в `Dockerfile` закреплён 6.3.0, версия из образа 1.17.0 | Плановое обновление |
 | PHP 8.6 | Ждёт phpredis 6.4.0 | После обновления phpredis до 6.4.0 |
 | `sentry/sentry` 5 | `sentry/sentry-laravel` 5 — только релиз-кандидат | Когда выйдет стабильный `sentry/sentry-laravel` 5.0.0 |
-| `openspout/openspout` 5, `chillerlan/php-qrcode` 6 | Держит Filament 5 | Когда Filament их допустит; с `openspout` 5.16.1 и новее убрать GHSA-84qc-g7hh-cwgg из `config.audit.ignore` |
+| `openspout/openspout` 5, `chillerlan/php-qrcode` 6 | Держит Filament 5 | Когда Filament их допустит |
 | `iamcal/sql-parser` 0.8 | Держит Larastan | Когда Larastan его допустит |
 | `voku/portable-ascii` 3 | Держит Laravel | Когда Laravel его допустит |
 | Минорные и патч-релизы без уязвимостей | Ждут планового обновления | Плановое обновление |
