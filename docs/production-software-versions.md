@@ -5,8 +5,15 @@ deployed release: the PHP runtime, base images, Redis and dependencies are
 pinned at that tag in `Dockerfile`, `compose*.yaml` and the lock files. The
 host (PostgreSQL, Caddy, Docker Engine) is outside the repository.
 
-Last vulnerability check: 2026-12-19 MSK; Composer and npm packages only: 2026-12-26 MSK.
+Last vulnerability check: 2026-12-19 MSK; Composer and npm packages only: 2026-12-27 MSK.
 Last update check: 2026-12-19 MSK.
+
+## Findings 2026-12-27
+
+| Finding | Decision |
+|---|---|
+| `nesbot/carbon` 3.16.1: GHSA-5cvh-686p-h46c, medium, quadratic CPU use in `translateTimeString()`; GHSA-3hfg-7jjg-93f8, low, `CarbonInterval::createFromFormat()` | Updated to 3.17.0 in the repository; the application does not call the affected methods. 3.17.0 also fixes GHSA-wmq3-qcp5-6wrg, which `composer audit` did not report |
+| `composer audit --locked`, `npm audit` after the update | No advisories |
 
 ## Findings 2026-12-26
 
