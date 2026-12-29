@@ -451,12 +451,11 @@ login, failed login and logout with IP and user agent.
 ### B. CI and quality tooling
 
 **B7. Octane in Sail.** Serve the application with Octane on
-FrankenPHP and `--watch` through `SUPERVISOR_PHP_COMMAND`. Blocked: the
-static FrankenPHP binary that `octane:install` downloads embeds the
-newest PHP (8.6 with FrankenPHP 1.14.1), while production runs PHP 8.5:
-phpredis has no stable release for PHP 8.6 yet. Options: run the `laravel.test`
-service from the production base image, or wait until production moves
-to the PHP of the static binary.
+FrankenPHP and `--watch` through `SUPERVISOR_PHP_COMMAND`. No longer blocked: the
+static FrankenPHP binary that `octane:install` downloads embeds PHP 8.6,
+the same branch as the production image. Before the switch check that the
+binary includes phpredis, or run the `laravel.test` service from the
+production base image.
 
 ### C. Image, Compose and server
 

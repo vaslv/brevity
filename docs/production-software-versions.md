@@ -14,8 +14,9 @@ Last update check: 2026-12-29 MSK (Composer and npm packages, base images, GitHu
 |---|---|
 | `livewire/livewire` 4.4.13: GHSA-cj62-77f8-5j8p, critical, remote code execution through a component with `WithPagination` | Updated to 4.4.14 in the repository; not reachable without signing in: the login page serves only `Login` and `Notifications`, the trait is used by Filament tables and database notifications |
 | `egulias/email-validator` 4.0.5: GHSA-gqww-hx7q-rvqm, high, SMTP command injection; GHSA-8fc8-4g95-gg3h, high, quadratic CPU use on long Unicode domains | Updated to 4.0.7 in the repository; comes with Laravel |
-| `nette/php-generator` 4.2.5: GHSA-gf66-crvh-w4mc, high, untrusted input printed as code | Updated to 4.2.6 in the repository; Filament uses it only in the `make:*` generators |
+| `nette/php-generator` 4.2.5: GHSA-gf66-crvh-w4mc, high, untrusted input printed as code; 4.2.6 was an incomplete fix | Updated to 4.2.7 in the repository; Filament uses it only in the `make:*` generators |
 | `league/commonmark` 2.11.5: GHSA-5gh6-chcf-gvwv, medium, denial of service in the Embed extension | Updated to 2.12.1 in the repository; the application does not enable the extension |
+| PHP 8.6.1 is out; the PHP 8.6 images are built without `mbstring` | Moved to PHP 8.6.1 in the repository; the extension is now installed explicitly. The full test run on 8.6.1 passes (660 tests) |
 | `composer audit --locked`, `npm audit` after the update | No advisories |
 
 ## Findings 2026-12-27
@@ -57,11 +58,12 @@ Last update check: 2026-12-29 MSK (Composer and npm packages, base images, GitHu
 
 ## Postponed updates
 
+Tried 2026-12-29 MSK with `composer why-not <package> <version> --locked`.
+
 | Update | Reason | Revisit |
 |---|---|---|
-| PHP 8.6 | Postponed without a trial; no blocker found: `phpredis` 6.4.0 and the other extensions build on `frankenphp:1.14.3-php8.6` (PHP 8.6.1), `composer why-not --locked php 8.6.1` reports no conflicts (2026-12-29). The test suite has not been run on 8.6 | The nearest release |
-| `sentry/sentry` 5 | `sentry/sentry-laravel` 5 is only a release candidate | When `sentry/sentry-laravel` 5.0.0 is stable |
-| `openspout/openspout` 5, `chillerlan/php-qrcode` 6 | Held by Filament 5 | When Filament allows them |
-| `iamcal/sql-parser` 0.8 | Held by Larastan | When Larastan allows it |
-| `voku/portable-ascii` 3 | Held by Laravel | When Laravel allows it |
+| `sentry/sentry` 5 | `sentry/sentry-laravel` 4.32.0 requires `^4.40.0`, version 5 is only a release candidate | When `sentry/sentry-laravel` 5.0.0 is stable |
+| `openspout/openspout` 5, `chillerlan/php-qrcode` 6 | Filament 5.12.7 requires `^4.23` and `^5.0` | When Filament allows them |
+| `iamcal/sql-parser` 0.8 | `larastan/larastan` 3.16.0 requires `^0.7.0` | When Larastan allows it |
+| `voku/portable-ascii` 3 | `laravel/framework` 13.49.0 requires `^2.0.2` | When Laravel allows it |
 | Minor and patch releases without advisories | Wait for the next scheduled update | Next scheduled update |

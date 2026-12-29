@@ -31,7 +31,7 @@ Self-hosted сокращатель ссылок: маршрутизация по
 
 ## Стек
 
-PHP 8.5, Laravel 13, PostgreSQL, Filament 5, Horizon, Octane
+PHP 8.6, Laravel 13, PostgreSQL, Filament 5, Horizon, Octane
 (FrankenPHP), Redis. Локальная разработка — Laravel Sail.
 
 ## Быстрый старт
@@ -41,7 +41,7 @@ git clone https://github.com/vaslv/brevity.git && cd brevity
 
 # Установка зависимостей без локального PHP (одноразовый бутстрап):
 docker run --rm -v "$(pwd):/var/www/html" -w /var/www/html \
-    laravelsail/php84-composer:latest composer install
+    composer:2.11.4 composer install --ignore-platform-reqs --no-scripts
 
 cp .env.example .env
 vendor/bin/sail up -d

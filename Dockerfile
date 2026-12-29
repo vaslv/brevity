@@ -1,4 +1,4 @@
-# Pin the base image to the PHP 8.5.14 tag + manifest-list digest for reproducible,
+# Pin the base image to the PHP 8.6.1 tag + manifest-list digest for reproducible,
 # multi-arch builds (was an untagged `latest`, which could silently change the
 # bundled PHP version). Bump the tag and digest together when updating.
 # Build the Vite entries (the dashboard's map bundle, app css/js): the
@@ -19,7 +19,7 @@ RUN npm run build
 
 # The runtime base: PHP extensions only. Build tools (Composer, git, unzip) live in the
 # vendor stage below and never reach the final image.
-FROM dunglas/frankenphp:1.14.3-php8.5.14@sha256:844173728f930a0d5ce86a2b75255b32966b57842f2a302c63fa2c13db687ffb AS base
+FROM dunglas/frankenphp:1.14.3-php8.6.1@sha256:277a8773f66749cf56f64d645ac9277797dd9c7c7cc728f4c66eee5bc860143e AS base
 
 WORKDIR /app
 
@@ -34,6 +34,7 @@ RUN apt update \
 RUN install-php-extensions \
     bcmath \
     intl \
+    mbstring \
     opcache \
     pcntl \
     pdo_pgsql \

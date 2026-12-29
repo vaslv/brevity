@@ -14,8 +14,9 @@ Engine) — вне репозитория.
 |---|---|
 | `livewire/livewire` 4.4.13: GHSA-cj62-77f8-5j8p, critical, удалённое выполнение кода через компонент с `WithPagination` | Обновлён в репозитории до 4.4.14; без входа не достижимо: страница входа отдаёт только `Login` и `Notifications`, трейт используют таблицы Filament и уведомления из базы |
 | `egulias/email-validator` 4.0.5: GHSA-gqww-hx7q-rvqm, high, инъекция SMTP-команд; GHSA-8fc8-4g95-gg3h, high, квадратичный расход CPU на длинных Unicode-доменах | Обновлён в репозитории до 4.0.7; приходит с Laravel |
-| `nette/php-generator` 4.2.5: GHSA-gf66-crvh-w4mc, high, недоверенный ввод печатается как код | Обновлён в репозитории до 4.2.6; Filament использует его только в генераторах `make:*` |
+| `nette/php-generator` 4.2.5: GHSA-gf66-crvh-w4mc, high, недоверенный ввод печатается как код | Обновлён в репозитории до 4.2.7 (4.2.6 закрыла её не полностью); Filament использует его только в генераторах `make:*` |
 | `league/commonmark` 2.11.5: GHSA-5gh6-chcf-gvwv, medium, отказ в обслуживании в расширении Embed | Обновлён в репозитории до 2.12.1; приложение расширение не подключает |
+| Вышел PHP 8.6.1; образы PHP 8.6 собраны без `mbstring` | В репозитории PHP 8.6.1; расширение теперь ставится явно. Полный прогон на 8.6.1 зелёный (660 тестов) |
 | `composer audit --locked`, `npm audit` после обновления | Уязвимостей нет |
 
 ## Находки 2026-12-27
@@ -57,11 +58,12 @@ Engine) — вне репозитория.
 
 ## Отложенные обновления
 
+Проба 2026-12-29 МСК: `composer why-not <пакет> <версия> --locked`.
+
 | Обновление | Причина | Когда вернуться |
 |---|---|---|
-| PHP 8.6 | Отложен без пробы, препятствий не найдено: `phpredis` 6.4.0 и остальные расширения собираются на `frankenphp:1.14.3-php8.6` (PHP 8.6.1), `composer why-not --locked php 8.6.1` запретов не показал (2026-12-29). Тесты на 8.6 не запускались | Ближайший релиз |
-| `sentry/sentry` 5 | `sentry/sentry-laravel` 5 — только релиз-кандидат | Когда выйдет стабильный `sentry/sentry-laravel` 5.0.0 |
-| `openspout/openspout` 5, `chillerlan/php-qrcode` 6 | Держит Filament 5 | Когда Filament их допустит |
-| `iamcal/sql-parser` 0.8 | Держит Larastan | Когда Larastan его допустит |
-| `voku/portable-ascii` 3 | Держит Laravel | Когда Laravel его допустит |
+| `sentry/sentry` 5 | `sentry/sentry-laravel` 4.32.0 требует `^4.40.0`, версия 5 — только релиз-кандидат | Когда выйдет стабильный `sentry/sentry-laravel` 5.0.0 |
+| `openspout/openspout` 5, `chillerlan/php-qrcode` 6 | Filament 5.12.7 требует `^4.23` и `^5.0` | Когда Filament их допустит |
+| `iamcal/sql-parser` 0.8 | `larastan/larastan` 3.16.0 требует `^0.7.0` | Когда Larastan его допустит |
+| `voku/portable-ascii` 3 | `laravel/framework` 13.49.0 требует `^2.0.2` | Когда Laravel его допустит |
 | Минорные и патч-релизы без уязвимостей | Ждут планового обновления | Плановое обновление |

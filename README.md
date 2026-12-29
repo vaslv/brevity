@@ -30,7 +30,7 @@ outgoing callbacks and multi-domain support.
 
 ## Stack
 
-PHP 8.5, Laravel 13, PostgreSQL, Filament 5, Horizon, Octane
+PHP 8.6, Laravel 13, PostgreSQL, Filament 5, Horizon, Octane
 (FrankenPHP), Redis. Local development runs on Laravel Sail.
 
 ## Quick start
@@ -40,7 +40,7 @@ git clone https://github.com/vaslv/brevity.git && cd brevity
 
 # Install dependencies without a local PHP (one-off bootstrap):
 docker run --rm -v "$(pwd):/var/www/html" -w /var/www/html \
-    laravelsail/php84-composer:latest composer install
+    composer:2.11.4 composer install --ignore-platform-reqs --no-scripts
 
 cp .env.example .env
 vendor/bin/sail up -d
