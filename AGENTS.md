@@ -6,7 +6,7 @@ Documentation: `docs/readme.md` (English) and `docs/ru/readme.md` (Russian).
 
 ## Stack (check the lock files, do not guess)
 
-- PHP `^8.4`; the production image runs 8.4 on FrankenPHP with Laravel Octane
+- PHP `^8.6`; the production image runs 8.6 on FrankenPHP with Laravel Octane
 - Laravel 13, Filament 5, Livewire 4, Tailwind 4, Vite
 - PostgreSQL, Redis (queues with Horizon, a separate instance for the cache)
 - Versions: pinned at the release tag (`Dockerfile`, `compose*.yaml`, lock files); check log: `docs/production-software-versions.md`
