@@ -79,6 +79,7 @@
         ],
         "quality": [
             "@composer audit --locked",
+            "@php tests/check-deletions.php",
             "@php vendor/bin/pint --test",
             "@php vendor/bin/phpstan analyse --memory-limit=1G --no-progress"
         ],
