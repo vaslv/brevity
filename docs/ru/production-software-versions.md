@@ -59,7 +59,7 @@ Engine) — вне репозитория.
 
 | Обновление | Причина | Когда вернуться |
 |---|---|---|
-| PHP 8.6 | Смена рантайма затрагивает образы Sail и CI, `composer.json` и не успевает к сроку исправления Livewire (GHSA-cj62-77f8-5j8p) | Следующий релиз |
+| PHP 8.6 | Отложен без пробы, препятствий не найдено: `phpredis` 6.4.0 и остальные расширения собираются на `frankenphp:1.14.3-php8.6` (PHP 8.6.1), `composer why-not --locked php 8.6.1` запретов не показал (2026-12-29). Тесты на 8.6 не запускались | Ближайший релиз |
 | `sentry/sentry` 5 | `sentry/sentry-laravel` 5 — только релиз-кандидат | Когда выйдет стабильный `sentry/sentry-laravel` 5.0.0 |
 | `openspout/openspout` 5, `chillerlan/php-qrcode` 6 | Держит Filament 5 | Когда Filament их допустит |
 | `iamcal/sql-parser` 0.8 | Держит Larastan | Когда Larastan его допустит |

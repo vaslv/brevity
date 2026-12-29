@@ -59,7 +59,7 @@ Last update check: 2026-12-29 MSK (Composer and npm packages, base images, GitHu
 
 | Update | Reason | Revisit |
 |---|---|---|
-| PHP 8.6 | A runtime change affects the Sail and CI images and `composer.json`; it does not fit the deadline of the Livewire fix (GHSA-cj62-77f8-5j8p) | Next release |
+| PHP 8.6 | Postponed without a trial; no blocker found: `phpredis` 6.4.0 and the other extensions build on `frankenphp:1.14.3-php8.6` (PHP 8.6.1), `composer why-not --locked php 8.6.1` reports no conflicts (2026-12-29). The test suite has not been run on 8.6 | The nearest release |
 | `sentry/sentry` 5 | `sentry/sentry-laravel` 5 is only a release candidate | When `sentry/sentry-laravel` 5.0.0 is stable |
 | `openspout/openspout` 5, `chillerlan/php-qrcode` 6 | Held by Filament 5 | When Filament allows them |
 | `iamcal/sql-parser` 0.8 | Held by Larastan | When Larastan allows it |
