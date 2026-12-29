@@ -5,8 +5,18 @@ deployed release: the PHP runtime, base images, Redis and dependencies are
 pinned at that tag in `Dockerfile`, `compose*.yaml` and the lock files. The
 host (PostgreSQL, Caddy, Docker Engine) is outside the repository.
 
-Last vulnerability check: 2026-12-19 MSK; Composer and npm packages only: 2026-12-27 MSK.
-Last update check: 2026-12-19 MSK.
+Last vulnerability check: 2026-12-19 MSK; Composer and npm packages only: 2026-12-29 MSK.
+Last update check: 2026-12-29 MSK (Composer and npm packages, base images, GitHub Actions).
+
+## Findings 2026-12-29
+
+| Finding | Decision |
+|---|---|
+| `livewire/livewire` 4.4.13: GHSA-cj62-77f8-5j8p, critical, remote code execution through a component with `WithPagination` | Updated to 4.4.14 in the repository; not reachable without signing in: the login page serves only `Login` and `Notifications`, the trait is used by Filament tables and database notifications |
+| `egulias/email-validator` 4.0.5: GHSA-gqww-hx7q-rvqm, high, SMTP command injection; GHSA-8fc8-4g95-gg3h, high, quadratic CPU use on long Unicode domains | Updated to 4.0.7 in the repository; comes with Laravel |
+| `nette/php-generator` 4.2.5: GHSA-gf66-crvh-w4mc, high, untrusted input printed as code | Updated to 4.2.6 in the repository; Filament uses it only in the `make:*` generators |
+| `league/commonmark` 2.11.5: GHSA-5gh6-chcf-gvwv, medium, denial of service in the Embed extension | Updated to 2.12.1 in the repository; the application does not enable the extension |
+| `composer audit --locked`, `npm audit` after the update | No advisories |
 
 ## Findings 2026-12-27
 
@@ -49,8 +59,7 @@ Last update check: 2026-12-19 MSK.
 
 | Update | Reason | Revisit |
 |---|---|---|
-| phpredis 6.4.0 | Released on 2026-12-22; `Dockerfile` pins 6.3.0, the version in the 1.17.0 image | Next scheduled update |
-| PHP 8.6 | Waits for phpredis 6.4.0 | After the update to phpredis 6.4.0 |
+| PHP 8.6 | A runtime change affects the Sail and CI images and `composer.json`; it does not fit the deadline of the Livewire fix (GHSA-cj62-77f8-5j8p) | Next release |
 | `sentry/sentry` 5 | `sentry/sentry-laravel` 5 is only a release candidate | When `sentry/sentry-laravel` 5.0.0 is stable |
 | `openspout/openspout` 5, `chillerlan/php-qrcode` 6 | Held by Filament 5 | When Filament allows them |
 | `iamcal/sql-parser` 0.8 | Held by Larastan | When Larastan allows it |

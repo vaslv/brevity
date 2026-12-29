@@ -19,7 +19,7 @@ RUN npm run build
 
 # The runtime base: PHP extensions only. Build tools (Composer, git, unzip) live in the
 # vendor stage below and never reach the final image.
-FROM dunglas/frankenphp:1.14.2-php8.5.14@sha256:5dfb1f8d72fb9bc7eda424708b2cd75ea5fe8bece3db4da855c1250afd16c08c AS base
+FROM dunglas/frankenphp:1.14.3-php8.5.14@sha256:844173728f930a0d5ce86a2b75255b32966b57842f2a302c63fa2c13db687ffb AS base
 
 WORKDIR /app
 
@@ -30,20 +30,20 @@ RUN apt update \
     && rm -rf /var/lib/apt/lists/* /tmp/* /var/tmp/*
 
 # phpredis is pinned: an unpinned name takes the latest stable release at build time, so
-# a rebuild would silently move from 6.3.0 to 6.4.0 (2026-12-22).
+# a rebuild would silently change the version.
 RUN install-php-extensions \
     bcmath \
     intl \
     opcache \
     pcntl \
     pdo_pgsql \
-    redis-6.3.0 \
+    redis-6.4.0 \
     zip
 
 FROM base AS vendor
 
 # Pinned tag + manifest-list digest, same convention as the images above.
-COPY --from=composer:2.11.3@sha256:5b2137f112f939a92788ceb5e55f54859d9dbf467a44037cf7760bdda949f365 /usr/bin/composer /usr/local/bin/composer
+COPY --from=composer:2.11.4@sha256:e9b7acaf51666397cca0df2e570b7e1bf01a3bb8154737244025b6e215baaa0e /usr/bin/composer /usr/local/bin/composer
 
 RUN apt update \
     && apt install -y git unzip \
