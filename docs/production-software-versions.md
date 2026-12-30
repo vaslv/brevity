@@ -5,8 +5,16 @@ deployed release: the PHP runtime, base images, Redis and dependencies are
 pinned at that tag in `Dockerfile`, `compose*.yaml` and the lock files. The
 host (PostgreSQL, Caddy, Docker Engine) is outside the repository.
 
-Last vulnerability check: 2026-12-19 MSK; Composer and npm packages only: 2026-12-29 MSK.
-Last update check: 2026-12-29 MSK (Composer and npm packages, base images, GitHub Actions).
+Last vulnerability check: 2026-12-19 MSK; Composer and npm packages only: 2026-12-30 MSK.
+Last update check: 2026-12-30 MSK (Composer and npm packages, base images, GitHub Actions).
+
+## Findings 2026-12-30
+
+| Finding | Decision |
+|---|---|
+| `openspout/openspout` 4.33.1: PKSA-q68c-y5mx-rvtm and PKSA-9jxj-4k5r-h64d, medium, a crafted XLSX or ODS file exhausts the memory | Updated to 4.33.2 in the repository; comes with Filament |
+| Laravel 13.50.0, Symfony 8.2.3 and other minor and patch releases | Updated in the repository. The full test run passes (661 tests) |
+| `composer audit --locked`, `npm audit` after the update | No advisories |
 
 ## Findings 2026-12-29
 
@@ -58,12 +66,12 @@ Last update check: 2026-12-29 MSK (Composer and npm packages, base images, GitHu
 
 ## Postponed updates
 
-Tried 2026-12-29 MSK with `composer why-not <package> <version> --locked`.
+Tried 2026-12-30 MSK with `composer why-not <package> <version> --locked`.
 
 | Update | Reason | Revisit |
 |---|---|---|
 | `sentry/sentry` 5 | `sentry/sentry-laravel` 4.32.0 requires `^4.40.0`, version 5 is only a release candidate | When `sentry/sentry-laravel` 5.0.0 is stable |
 | `openspout/openspout` 5, `chillerlan/php-qrcode` 6 | Filament 5.12.7 requires `^4.23` and `^5.0` | When Filament allows them |
 | `iamcal/sql-parser` 0.8 | `larastan/larastan` 3.16.0 requires `^0.7.0` | When Larastan allows it |
-| `voku/portable-ascii` 3 | `laravel/framework` 13.49.0 requires `^2.0.2` | When Laravel allows it |
+| `voku/portable-ascii` 3 | `laravel/framework` 13.50.0 requires `^2.0.2` | When Laravel allows it |
 | Minor and patch releases without advisories | Wait for the next scheduled update | Next scheduled update |
