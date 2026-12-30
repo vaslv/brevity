@@ -30,6 +30,11 @@ fails() { test "${1:-0}" = 0 || exit 1; }
 case "$*" in
     pull*) fails "${TEST_PULL_FAIL:-0}" ;;
     'image inspect --format {{.Config.User}}'*) printf '%s\n' "${TEST_IMAGE_USER-1000:1000}" ;;
+    'image inspect --format {{.Created}} '*) sed -n "s/^${args##* } //p" "$TEST_STATE/images" ;;
+    'image ls'*)
+        test "${TEST_IMAGES_FAIL:-0}" = 0 || exit 1
+        if test -f "$TEST_STATE/images"; then sed 's/ .*//; s/.*/& &/' "$TEST_STATE/images"; fi ;;
+    'image rm'*) fails "${TEST_IMAGE_RM_FAIL:-0}" ;;
     'image inspect'*) printf '%s\n' "$TEST_DIGEST" ;;
     *'config --hash'*) printf '%s\n' 'caddy-behind-host hash-1' ;;
     *'up -d --wait --wait-timeout 300 caddy-behind-host') touch "$TEST_STATE/caddy" ;;
@@ -167,6 +172,7 @@ test "$(cat "$app/caddy/conf/Caddyfile")" = "$(cat "$app/Caddyfile")"
 
 # A failed migration keeps the route and restarts the stopped roles of the live generation.
 : > "$TEST_LOG"
+# shellcheck disable=SC2030 # the subshell scopes the fake failure to this one deploy
 (export TEST_MIGRATE_FAIL=1; expect_failure)
 test "$(route)" = 'import brevity_generation brevity-web-1:8000 1'
 test "$(active)" = 1
@@ -242,4 +248,41 @@ refuse_log 'network rm'
 expect_log 'docker network create --driver bridge --subnet 172.31.249.0/24 brevity_proxy'
 test "$(grep -n 'network create' "$TEST_LOG" | cut -d: -f1)" -lt "$(grep -n 'redis redis-cache' "$TEST_LOG" | cut -d: -f1)"
 
-echo 'Host deployment: refusals, legacy layout, migration, probe, reload and health failures, a full switch and the backend network passed.'
+# Old images: the live and the previous one stay, then the newest ones up to five previous in all
+# and 14 days; two previous stay at any age. Another repository is never listed.
+days_ago() {
+    seconds=$(($(date +%s) - $1 * 86400))
+    date -u -d "@$seconds" +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -u -r "$seconds" +%Y-%m-%dT%H:%M:%SZ
+}
+live="sha256:${TEST_DIGEST##*:}"
+previous=sha256:previous
+image_state() {
+    # Pairs of name and age in days; the live image is the newest.
+    printf '%s %s\n' "$live" "$(days_ago 0)" > "$TEST_STATE/images"
+    while test "$#" -gt 0; do
+        printf 'sha256:%s %s\n' "$1" "$(days_ago "$2")" >> "$TEST_STATE/images"
+        shift 2
+    done
+    printf 'GENERATION=1\nIMAGE=ghcr.io/vaslv/brevity@%s\n' "$previous" > "$app/.deploy/active.env"
+    : > "$TEST_LOG"
+}
+removed() { sed -n 's/^docker image rm sha256://p' "$TEST_LOG" | sort | tr '\n' ' '; }
+image_state b 1 c 2 d 3 e 4 f 5 g 6 previous 40
+deploy
+test "$(removed)" = 'f g '
+expect_log 'docker image ls --no-trunc --digests --format {{.Digest}} {{.ID}} ghcr.io/vaslv/brevity'
+test "$(grep -n 'image rm' "$TEST_LOG" | head -n 1 | cut -d: -f1)" -gt "$(grep -n 'brevity-gen-1 down' "$TEST_LOG" | cut -d: -f1)"
+image_state previous 20 b 21 c 22
+deploy
+test "$(removed)" = 'c '
+# A failed cleanup leaves the release live, a failed release removes nothing.
+image_state b 1 c 2 d 3 e 4 f 5 previous 40
+(export TEST_IMAGE_RM_FAIL=1; deploy)
+(export TEST_IMAGES_FAIL=1; deploy)
+grep -q 'Could not remove old images' "$directory/output"
+image_state b 1 c 2 d 3 e 4 f 5 previous 40
+# shellcheck disable=SC2031 # the subshell scopes the fake failure to this one deploy
+(export TEST_MIGRATE_FAIL=1; expect_failure)
+test -z "$(removed)"
+
+echo 'Host deployment: refusals, legacy layout, migration, probe, reload and health failures, a full switch, the backend network and the image cleanup passed.'

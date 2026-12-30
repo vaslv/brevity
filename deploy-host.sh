@@ -22,6 +22,11 @@ upstream=$conf/upstream.caddy
 caddy_uid=65532
 wait_timeout=300
 drain_timeout=300
+# Images kept for a rollback besides the live one: at most keep_previous, none built more than
+# keep_days ago. The newest keep_always ignore the age.
+keep_previous=5
+keep_always=2
+keep_days=14
 
 fail() { echo "$*" >&2; exit 1; }
 
@@ -342,6 +347,34 @@ start_background() {
     done
 }
 
+# Removes the images of old releases, by ID and only of the released repository. The live image and
+# the one of the previous generation always stay; Docker itself refuses an image a container uses.
+prune_images() {
+    previous_image=$(sed -n 's/^IMAGE=//p' .deploy/previous.env 2>/dev/null || true)
+    cutoff=$(($(date +%s) - keep_days * 86400))
+    # GNU and BusyBox date, then BSD.
+    cutoff=$(date -u -d "@$cutoff" +%Y-%m-%dT%H:%M:%S 2>/dev/null || date -u -r "$cutoff" +%Y-%m-%dT%H:%M:%S) || return 1
+    kept=0
+    if test -n "$previous_image" && test "$previous_image" != "$digest"; then kept=1; fi
+    images=$(docker image ls --no-trunc --digests --format '{{.Digest}} {{.ID}}' "$repository") || return 1
+    images=$(printf '%s\n' "$images" | awk '$1 ~ /^sha256:/ && !seen[$2]++' | while read -r sum id; do
+        created=$(docker image inspect --format '{{.Created}}' "$id") || exit 1
+        printf '%s %s %s\n' "$created" "$sum" "$id"
+    done | LC_ALL=C sort -r)
+    while read -r created sum id; do
+        test -n "$id" || continue
+        case "$repository@$sum" in "$digest"|"$previous_image") continue ;; esac
+        if test "$kept" -lt "$keep_always" ||
+            { test "$kept" -lt "$keep_previous" && expr "x$created" '>=' "x$cutoff" >/dev/null; }; then
+            kept=$((kept + 1))
+            continue
+        fi
+        if docker image rm "$id" >/dev/null; then echo "Removed old image $repository@$sum"; fi
+    done <<EOF
+$images
+EOF
+}
+
 deploy() {
     image=${1:?Expected a GHCR image tag or digest}
     printf '%s\n' "$image" | grep -Eq '^ghcr\.io/[a-z0-9._-]+/[a-z0-9._-]+(:[a-zA-Z0-9_][a-zA-Z0-9_.-]*|@sha256:[a-f0-9]{64})$' ||
@@ -400,6 +433,8 @@ IMAGE=$digest"
     elif test -n "$(containers brevity web)"; then
         echo "The web container of the old layout still runs. Point the host web server at 127.0.0.1:$caddy_port, then run: sh deploy-host.sh retire-legacy" >&2
     fi
+    # The release is live: a failed cleanup must not turn it into a failed deployment.
+    prune_images || echo 'Could not remove old images; the next release retries.' >&2
 }
 
 cleanup() {

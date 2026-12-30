@@ -45,6 +45,10 @@ single line naming the live generation.
    moves to `.deploy/previous.env`).
 10. Wait until Caddy has no request in flight to the previous web (up to
     300 s), then remove the previous generation.
+11. Remove old images of the repository. The live one and up to five
+    previous ones built within 14 days stay; the previous generation's
+    image and one more stay at any age. A failure here only prints a
+    warning.
 
 A failure before step 9 puts the previous route back, removes the
 candidate and restarts the stopped background roles: the previous
@@ -60,7 +64,8 @@ Consequences:
 - Caddy 2.11 may reset a connection that waits in the queue of the old
   listener during a reload; requests in flight finish.
 - Rollback is a deploy of an earlier digest (`IMAGE` in
-  `.deploy/previous.env`). The schema of the newer release stays.
+  `.deploy/previous.env`). The schema of the newer release stays. An image
+  removed in step 11 is pulled again as long as GHCR has it.
 
 ## Server layout
 
