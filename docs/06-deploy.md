@@ -45,10 +45,12 @@ single line naming the live generation.
    moves to `.deploy/previous.env`).
 10. Wait until Caddy has no request in flight to the previous web (up to
     300 s), then remove the previous generation.
-11. Remove old images of the repository. The live one and up to five
-    previous ones built within 14 days stay; the previous generation's
-    image and one more stay at any age. A failure here only prints a
-    warning.
+11. Record the release in `.deploy/releases` and remove old images. The
+    live one and up to five previous releases replaced within the last 14
+    days stay; the two latest previous ones stay at any time. The time
+    counts from the next release, and a rollback is a release too. Images
+    of failed releases go. A failure here only prints a warning, and the
+    next release retries.
 
 A failure before step 9 puts the previous route back, removes the
 candidate and restarts the stopped background roles: the previous
@@ -76,7 +78,7 @@ installation user `brevity`, mode `700`) holds:
 |---|---|
 | `compose.*.yaml`, `Caddyfile`, `deploy-host.sh` | Copied from the release tag on every release |
 | `.env` | Settings and secrets of the installation, mode `600` |
-| `.deploy/` | Lock, generation counter, `active.env`, `previous.env`, the `database-ready` marker |
+| `.deploy/` | Lock, generation counter, `active.env`, `previous.env`, `releases` (time and image of the kept releases, the newest first), the `database-ready` marker |
 | `caddy/conf/` | `Caddyfile` and `upstream.caddy`, written by `deploy-host.sh` (`0755` / `0644`) |
 | `caddy/data/`, `caddy/config/` | Caddy data: ACME account and certificates. Owner UID `65532`, mode `0700`, created once by root. Back up `caddy/data` in the public mode |
 

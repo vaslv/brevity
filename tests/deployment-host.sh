@@ -30,11 +30,17 @@ fails() { test "${1:-0}" = 0 || exit 1; }
 case "$*" in
     pull*) fails "${TEST_PULL_FAIL:-0}" ;;
     'image inspect --format {{.Config.User}}'*) printf '%s\n' "${TEST_IMAGE_USER-1000:1000}" ;;
-    'image inspect --format {{.Created}} '*) sed -n "s/^${args##* } //p" "$TEST_STATE/images" ;;
+    'image inspect --format {{json .Metadata.LastTagTime}} '*) sed -n "s/^[^ ]* ${args##* } \(.*\)/\"\1\"/p" "$TEST_STATE/images" ;;
     'image ls'*)
         test "${TEST_IMAGES_FAIL:-0}" = 0 || exit 1
-        if test -f "$TEST_STATE/images"; then sed 's/ .*//; s/.*/& &/' "$TEST_STATE/images"; fi ;;
-    'image rm'*) fails "${TEST_IMAGE_RM_FAIL:-0}" ;;
+        # REPOSITORY@DIGEST ID TIME per line; only the asked repository, as Docker does.
+        if test -f "$TEST_STATE/images"; then
+            sed -n "s#^\(${args##* }@[^ ]* [^ ]*\) .*#\1#p" "$TEST_STATE/images"
+        fi ;;
+    'image rm'*)
+        fails "${TEST_IMAGE_RM_FAIL:-0}"
+        sed "/^[^ ]* ${args##* } /d" "$TEST_STATE/images" > "$TEST_STATE/images.next"
+        mv "$TEST_STATE/images.next" "$TEST_STATE/images" ;;
     'image inspect'*) printf '%s\n' "$TEST_DIGEST" ;;
     *'config --hash'*) printf '%s\n' 'caddy-behind-host hash-1' ;;
     *'up -d --wait --wait-timeout 300 caddy-behind-host') touch "$TEST_STATE/caddy" ;;
@@ -248,41 +254,114 @@ refuse_log 'network rm'
 expect_log 'docker network create --driver bridge --subnet 172.31.249.0/24 brevity_proxy'
 test "$(grep -n 'network create' "$TEST_LOG" | cut -d: -f1)" -lt "$(grep -n 'redis redis-cache' "$TEST_LOG" | cut -d: -f1)"
 
-# Old images: the live and the previous one stay, then the newest ones up to five previous in all
-# and 14 days; two previous stay at any age. Another repository is never listed.
+# Old images: the live one and up to five previous releases replaced within 14 days stay; two
+# previous stay at any time. The order is that of the releases.
 days_ago() {
     seconds=$(($(date +%s) - $1 * 86400))
-    date -u -d "@$seconds" +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -u -r "$seconds" +%Y-%m-%dT%H:%M:%SZ
+    date -u -d "@$seconds" +%Y-%m-%dT%H:%M:%S 2>/dev/null || date -u -r "$seconds" +%Y-%m-%dT%H:%M:%S
 }
-live="sha256:${TEST_DIGEST##*:}"
-previous=sha256:previous
-image_state() {
-    # Pairs of name and age in days; the live image is the newest.
-    printf '%s %s\n' "$live" "$(days_ago 0)" > "$TEST_STATE/images"
-    while test "$#" -gt 0; do
-        printf 'sha256:%s %s\n' "$1" "$(days_ago "$2")" >> "$TEST_STATE/images"
-        shift 2
-    done
-    printf 'GENERATION=1\nIMAGE=ghcr.io/vaslv/brevity@%s\n' "$previous" > "$app/.deploy/active.env"
+repository=ghcr.io/vaslv/brevity
+releases="$app/.deploy/releases"
+# image NAME DAYS [REPOSITORY]: an image on the host, downloaded DAYS ago.
+image() { printf '%s@sha256:%s id-%s %sZ\n' "${3:-$repository}" "$1" "$1" "$(days_ago "$2")" >> "$TEST_STATE/images"; }
+# released NAME DAYS [REPOSITORY]: the same image, released DAYS ago. The newest comes first.
+released() {
+    image "$@"
+    printf '%s %s@sha256:%s\n' "$(days_ago "$2")" "${3:-$repository}" "$1" >> "$releases"
+}
+# host PREVIOUS: only the image of the next release, and PREVIOUS serves until it.
+host() {
+    rm -f "$releases"
+    printf '%s id-live %sZ\n' "$TEST_DIGEST" "$(days_ago 0)" > "$TEST_STATE/images"
+    printf 'GENERATION=1\nIMAGE=%s@sha256:%s\n' "${2:-$repository}" "$1" > "$app/.deploy/active.env"
     : > "$TEST_LOG"
 }
-removed() { sed -n 's/^docker image rm sha256://p' "$TEST_LOG" | sort | tr '\n' ' '; }
-image_state b 1 c 2 d 3 e 4 f 5 g 6 previous 40
+expect_removed() {
+    removed=$(sed -n 's/^docker image rm id-//p' "$TEST_LOG" | sort | tr '\n' ' ')
+    test "$removed" = "$1" || { echo "Expected to remove '$1', removed '$removed'." >&2; exit 1; }
+}
+expect_releases() {
+    listed=$(sed 's/.*@sha256://; s/^a\{32,\}$/live/' "$releases" | tr '\n' ' ')
+    test "$listed" = "$1" || { echo "Expected releases '$1', found '$listed'." >&2; exit 1; }
+}
+
+# The count: five previous stay, the rest goes after the old generation is gone.
+host b
+for release in 'b 1' 'c 2' 'd 3' 'e 4' 'f 5' 'g 6' 'h 7'; do released "${release% *}" "${release#* }"; done
 deploy
-test "$(removed)" = 'f g '
-expect_log 'docker image ls --no-trunc --digests --format {{.Digest}} {{.ID}} ghcr.io/vaslv/brevity'
+expect_removed 'g h '
+expect_releases 'live b c d e f '
 test "$(grep -n 'image rm' "$TEST_LOG" | head -n 1 | cut -d: -f1)" -gt "$(grep -n 'brevity-gen-1 down' "$TEST_LOG" | cut -d: -f1)"
-image_state previous 20 b 21 c 22
+
+# The time counts from the replacement: d served from day 60 to day 10 and stays, e was replaced
+# 60 days ago and goes.
+host b
+for release in 'b 1' 'c 10' 'd 60' 'e 61'; do released "${release% *}" "${release#* }"; done
 deploy
-test "$(removed)" = 'c '
-# A failed cleanup leaves the release live, a failed release removes nothing.
-image_state b 1 c 2 d 3 e 4 f 5 previous 40
+expect_removed 'e '
+expect_releases 'live b c d '
+
+# Two previous releases stay however long ago they were replaced.
+host b
+for release in 'b 30' 'c 40' 'd 50'; do released "${release% *}" "${release#* }"; done
+deploy
+expect_removed 'd '
+
+# A rollback is a new release: the image moves to the top and is not listed twice.
+host b
+released b 1
+printf '%s %s\n' "$(days_ago 2)" "$TEST_DIGEST" >> "$releases"
+released c 3
+deploy
+expect_removed ''
+expect_releases 'live b c '
+
+# The first release with this file takes the order of the downloads.
+host b
+for release in 'e 50' 'b 40' 'c 20' 'd 30'; do image "${release% *}" "${release#* }"; done
+deploy
+expect_removed 'd e '
+expect_releases 'live b c '
+
+# An image of a failed release goes, one removed by hand takes no place, another project stays.
+host b
+image failed 1
+image other 90 ghcr.io/vaslv/other
+released b 1
+printf '%s %s@sha256:gone\n' "$(days_ago 2)" "$repository" >> "$releases"
+for release in 'c 3' 'd 4' 'e 5' 'f 6'; do released "${release% *}" "${release#* }"; done
+deploy
+expect_removed 'failed '
+expect_releases 'live b c d e f '
+
+# After a move of the registry the old repository is cleaned by the same rule.
+host b ghcr.io/old/brevity
+for release in 'b 30' 'c 40' 'd 50'; do released "${release% *}" "${release#* }" ghcr.io/old/brevity; done
+deploy
+expect_removed 'd '
+
+# A failed cleanup leaves the release live and is retried; a failed release removes nothing.
+host b
+for release in 'b 30' 'c 40' 'd 50'; do released "${release% *}" "${release#* }"; done
 (export TEST_IMAGE_RM_FAIL=1; deploy)
+grep -q 'Could not remove old images' "$directory/output"
+expect_releases 'live b c d '
+: > "$TEST_LOG"
+deploy
+expect_removed 'd '
+host b
+for release in 'b 30' 'c 40' 'd 50'; do released "${release% *}" "${release#* }"; done
 (export TEST_IMAGES_FAIL=1; deploy)
 grep -q 'Could not remove old images' "$directory/output"
-image_state b 1 c 2 d 3 e 4 f 5 previous 40
+expect_removed ''
 # shellcheck disable=SC2031 # the subshell scopes the fake failure to this one deploy
 (export TEST_MIGRATE_FAIL=1; expect_failure)
-test -z "$(removed)"
+expect_removed ''
+# A list without the live image removes nothing.
+sed '/ id-live /d' "$TEST_STATE/images" > "$TEST_STATE/images.next"
+mv "$TEST_STATE/images.next" "$TEST_STATE/images"
+deploy
+expect_removed ''
+expect_releases 'live b c d '
 
 echo 'Host deployment: refusals, legacy layout, migration, probe, reload and health failures, a full switch, the backend network and the image cleanup passed.'

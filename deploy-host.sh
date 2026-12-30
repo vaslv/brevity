@@ -22,11 +22,13 @@ upstream=$conf/upstream.caddy
 caddy_uid=65532
 wait_timeout=300
 drain_timeout=300
-# Images kept for a rollback besides the live one: at most keep_previous, none built more than
+# Images kept for a rollback besides the live one: at most keep_previous, none replaced more than
 # keep_days ago. The newest keep_always ignore the age.
 keep_previous=5
 keep_always=2
 keep_days=14
+# Released images, the newest release first: the UTC time of the release and the image.
+releases=.deploy/releases
 
 fail() { echo "$*" >&2; exit 1; }
 
@@ -347,32 +349,82 @@ start_background() {
     done
 }
 
-# Removes the images of old releases, by ID and only of the released repository. The live image and
-# the one of the previous generation always stay; Docker itself refuses an image a container uses.
+# Images of a repository on this host: REPOSITORY@DIGEST ID, one line per image.
+local_images() {
+    listed=$(docker image ls --no-trunc --digests --format '{{.Repository}}@{{.Digest}} {{.ID}}' "$1") || return 1
+    printf '%s\n' "$listed" | awk '$1 ~ /@sha256:/ && !seen[$1]++'
+}
+
+# Puts the live image first and the one it replaced second. An image released again moves up.
+record_release() {
+    now=$(date -u +%Y-%m-%dT%H:%M:%S) || return 1
+    if test -f "$releases"; then
+        known=$(cat "$releases") || return 1
+    else
+        # Releases from before this file: the time of the download is the closest record.
+        found=$(local_images "$repository") || return 1
+        known=$(printf '%s\n' "$found" | while read -r ref id; do
+            test -n "$id" || continue
+            at=$(docker image inspect --format '{{json .Metadata.LastTagTime}}' "$id") || exit 1
+            printf '%s %s\n' "$(printf '%s' "$at" | tr -d '"' | cut -c1-19)" "$ref"
+        done) || return 1
+        known=$(printf '%s\n' "$known" | LC_ALL=C sort -r)
+    fi
+    replaced_image=$(sed -n 's/^IMAGE=//p' .deploy/previous.env 2>/dev/null || true)
+    known=$(printf '%s\n' "$known" | awk -v live="$digest" -v replaced="$replaced_image" -v now="$now" '
+        NF != 2 || $2 == live { next }
+        $2 == replaced { at = $1; next }
+        { rest = rest $0 "\n" }
+        END {
+            if (replaced != "" && replaced != live) print (at == "" ? now : at), replaced
+            printf "%s", rest
+        }') || return 1
+    write_file "$releases" 600 "$now $digest
+$known"
+}
+
+# Removes the images of old releases and of failed ones, only from the repositories of the releases.
+# The time limit counts from the next release: an image that served for a month is still worth a
+# rollback after a series of fixes. Docker itself refuses an image a container uses.
 prune_images() {
-    previous_image=$(sed -n 's/^IMAGE=//p' .deploy/previous.env 2>/dev/null || true)
+    test "$(sed -n '1s/^[^ ]* //p' "$releases")" = "$digest" || return 1
     cutoff=$(($(date +%s) - keep_days * 86400))
     # GNU and BusyBox date, then BSD.
     cutoff=$(date -u -d "@$cutoff" +%Y-%m-%dT%H:%M:%S 2>/dev/null || date -u -r "$cutoff" +%Y-%m-%dT%H:%M:%S) || return 1
-    kept=0
-    if test -n "$previous_image" && test "$previous_image" != "$digest"; then kept=1; fi
-    images=$(docker image ls --no-trunc --digests --format '{{.Digest}} {{.ID}}' "$repository") || return 1
-    images=$(printf '%s\n' "$images" | awk '$1 ~ /^sha256:/ && !seen[$2]++' | while read -r sum id; do
-        created=$(docker image inspect --format '{{.Created}}' "$id") || exit 1
-        printf '%s %s %s\n' "$created" "$sum" "$id"
-    done | LC_ALL=C sort -r)
-    while read -r created sum id; do
+    present=$(sed -n 's/^[^ ]* \(.*\)@sha256:.*/\1/p' "$releases" | sort -u | while read -r name; do
+        local_images "$name" || exit 1
+    done) || return 1
+    # Without the live image the list is not to be trusted: remove nothing.
+    printf '%s\n' "$present" | grep -Fq "$digest " || return 1
+    # An image removed by hand is no rollback target and takes no place among the kept ones.
+    known=$(present="$present" awk '
+        BEGIN { n = split(ENVIRON["present"], line, "\n"); for (i = 1; i <= n; i++) { split(line[i], part, " "); here[part[1]] = 1 } }
+        $2 in here' "$releases") || return 1
+    keep=$(printf '%s\n' "$known" | awk -v live="$digest" -v cutoff="$cutoff" -v most="$keep_previous" -v always="$keep_always" '
+        $2 == live { print; next }
+        NF == 2 {
+            if (count < always || (count < most && next_release >= cutoff)) print
+            count++
+            next_release = $1
+        }') || return 1
+    failed=
+    while read -r ref id; do
         test -n "$id" || continue
-        case "$repository@$sum" in "$digest"|"$previous_image") continue ;; esac
-        if test "$kept" -lt "$keep_always" ||
-            { test "$kept" -lt "$keep_previous" && expr "x$created" '>=' "x$cutoff" >/dev/null; }; then
-            kept=$((kept + 1))
-            continue
+        if printf '%s\n' "$keep" | grep -Fq " $ref"; then continue; fi
+        if docker image rm "$id" >/dev/null; then
+            echo "Removed old image $ref"
+        else
+            failed="$failed $ref"
         fi
-        if docker image rm "$id" >/dev/null; then echo "Removed old image $repository@$sum"; fi
     done <<EOF
-$images
+$present
 EOF
+    # An image that could not be removed stays listed, for the next release to retry.
+    known=$(printf '%s\n' "$known" | keep="$keep" awk -v failed="$failed " '
+        BEGIN { n = split(ENVIRON["keep"], line, "\n"); for (i = 1; i <= n; i++) kept[line[i]] = 1 }
+        ($0 in kept) || index(failed, " " $2 " ")') || return 1
+    write_file "$releases" 600 "$known"
+    test -z "$failed"
 }
 
 deploy() {
@@ -423,6 +475,8 @@ deploy() {
 IMAGE=$digest"
     committed=1
     echo "Generation $new is live: $digest"
+    # From here on nothing may turn the live release into a failed deployment.
+    record_release || echo "Could not update $releases." >&2
 
     if test -n "$active"; then
         if drain "brevity-web-$active:8000"; then
@@ -433,7 +487,6 @@ IMAGE=$digest"
     elif test -n "$(containers brevity web)"; then
         echo "The web container of the old layout still runs. Point the host web server at 127.0.0.1:$caddy_port, then run: sh deploy-host.sh retire-legacy" >&2
     fi
-    # The release is live: a failed cleanup must not turn it into a failed deployment.
     prune_images || echo 'Could not remove old images; the next release retries.' >&2
 }
 
