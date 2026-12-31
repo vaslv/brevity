@@ -8,6 +8,14 @@ host (PostgreSQL, Caddy, Docker Engine) is outside the repository.
 Last vulnerability check: 2026-12-19 MSK; Composer and npm packages only: 2026-12-30 MSK.
 Last update check: 2026-12-30 MSK (Composer and npm packages, base images, GitHub Actions).
 
+## Findings 2026-12-31
+
+`composer audit` only.
+
+| Finding | Decision |
+|---|---|
+| `openspout/openspout` 4.33.2 (comes with Filament): PKSA-ksz1-8djv-qfc9, GHSA-2fvc-2hc6-3v92, medium, published 2026-12-31: quadratic time when the XLSX reader parses number formats. No fixed release (4.33.2 and 5.20.2 are affected). Not reachable: the application does not use the XLSX reader | Ignored for now in `composer.json` (`config.audit.ignore`), decision of the owner of 2026-12-31. Remove with the update to a fixed release; the check is `composer audit --locked` without the ignore |
+
 ## Findings 2026-12-30
 
 | Finding | Decision |

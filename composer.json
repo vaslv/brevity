@@ -102,7 +102,10 @@
             "vaslv/composer-release": true
         },
         "audit": {
-            "abandoned": "report"
+            "abandoned": "report",
+            "ignore": {
+                "PKSA-ksz1-8djv-qfc9": "No fixed openspout release yet (advisory of 2026-12-31, GHSA-2fvc-2hc6-3v92); the XLSX reader is not used. Remove with the update to a fixed release."
+            }
         },
         "platform": {
             "php": "8.6.1"
